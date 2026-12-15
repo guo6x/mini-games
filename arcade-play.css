@@ -28,7 +28,7 @@ button:active{transform:scale(.98)}
 .immersive-dpad button:active,.immersive-actions button:active{background:#8fe3e9;color:#081c31}
 .immersive-actions{position:absolute;top:12px;right:12px;display:flex;gap:7px;pointer-events:auto}
 .immersive-controls.minimal .immersive-dpad{display:none}
-@media(max-width:650px){.immersive-dpad{left:9px;bottom:8px;gap:4px}.immersive-dpad button{min-width:36px;min-height:35px;padding:6px 8px;font-size:13px}.immersive-actions{top:7px;right:7px}.immersive-actions button{min-height:34px;padding:6px 9px;font-size:11px}}
+@media(max-width:650px){.immersive-dpad{left:9px;bottom:8px;gap:4px}.immersive-dpad button{min-width:48px;min-height:44px;padding:6px 9px;font-size:13px}.immersive-actions{top:7px;right:7px}.immersive-actions button{min-height:44px;padding:6px 9px;font-size:11px}}
 
 .lab-notice,.touch-zoom-hint{display:block;margin:-12px 0 18px;padding:10px 13px;border-radius:8px;border-left:3px solid #e0b17b;background:#3e342a70;color:#f1d5b2;font-size:12px;line-height:1.65}
 .touch-zoom-hint{border-left-color:#76c9ed;color:#b5e4f7;background:#20344b77}
@@ -44,3 +44,42 @@ body[data-game="space-shooter"] .overlay-kicker{color:#8af8d9}
 body[data-game="space-shooter"] .primary{background:linear-gradient(115deg,#91ffe7,#8cbeff);box-shadow:0 13px 25px #60e1e122}
 body[data-game="space-shooter"] .instructions{border-color:#8af8d42b}
 body[data-game="space-shooter"] .stat-block.accent{background:linear-gradient(125deg,#16444e,#1e3652)}
+
+/* P0-1: orientation guidance, landscape-first play layout. */
+.orientation-chip{display:inline-block;margin-left:9px;padding:2px 8px;border-radius:999px;border:1px solid #8fd4ff55;background:#6fb6e51c;color:#a9ddff;font-size:10px;font-weight:800;letter-spacing:.12em;vertical-align:middle}
+.orientation-guide{display:none}
+@media (orientation:portrait) and (max-width:900px){
+ .orientation-guide{display:flex;align-items:center;gap:13px;margin:-6px 0 18px;padding:12px 14px;border-radius:14px;border:1px solid #77c9ef45;background:linear-gradient(120deg,#173252,#122238);box-shadow:0 10px 28px #02060d66}
+ .orientation-guide .rotate-glyph{font-size:27px;color:#96ddff;line-height:1}
+ .orientation-guide strong{display:block;font-size:14px}
+ .orientation-guide p{margin:3px 0 0;font-size:12px;color:#9fb6d6;line-height:1.6}
+ .orientation-guide .primary{margin-left:auto;white-space:nowrap;font-size:12px;padding:11px 14px}
+ .top-right #immersiveBtn{background:linear-gradient(115deg,#84eaff,#8ca8ff);color:#08182c;border:0;font-weight:850}
+}
+@media (orientation:landscape) and (max-height:560px){
+ .game-top{padding:6px 12px}
+ .game-top>a:first-child{font-size:12px}
+ .top-right a,.top-right button{padding:7px 9px;font-size:11px}
+ .game-layout{padding:6px 12px 8px;max-width:none}
+ .game-intro,.side,.live,.orientation-guide,.touch-zoom-hint,.lab-notice{display:none}
+ .game-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,132px);grid-template-rows:auto 1fr;gap:8px;align-items:stretch;height:calc(100dvh - 60px)}
+ .game-main>div{display:contents}
+ .stage-wrap{grid-column:1;grid-row:1/3;height:100%;display:flex;align-items:center;justify-content:center;border-radius:14px}
+ canvas{width:auto;height:100%;max-width:100%;aspect-ratio:8/5}
+ .touch-panel{grid-column:2;grid-row:1;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);gap:6px;align-content:start}
+ .touch-panel button{min-width:0;min-height:44px;font-size:.95rem;padding:4px}
+ .touch-panel button:last-child{font-size:13px}
+ .tap-hint{grid-column:2;grid-row:1;margin:0;padding:10px;font-size:11px;line-height:1.7;border-radius:9px;background:#101d31;color:#9db8d8;border:1px dashed #5683ab66}
+ .game-actions{grid-column:2;grid-row:2;margin:0;display:grid;grid-template-columns:1fr;gap:6px;align-content:end}
+ .game-actions button,.game-actions a{padding:9px 8px;font-size:11px;text-align:center}
+}
+
+/* P0-2: accessible board zoom (landscape or immersive). */
+.board-zoom-bar{display:none;position:absolute;top:8px;left:8px;z-index:22;align-items:center;gap:5px;padding:4px;border-radius:11px;background:#071528d9;border:1px solid #8ecbe955;box-shadow:0 8px 20px #0007;line-height:1}
+.board-zoom-bar button{min-width:40px;min-height:40px;padding:0 9px;border-radius:9px;border:1px solid #8ecbe966;background:#173152;color:#d9f3ff;font-weight:800;font-size:15px;touch-action:manipulation}
+.board-zoom-bar button:active{background:#8fe3e9;color:#081c31}
+.board-zoom-bar output{min-width:46px;text-align:center;font-size:12px;font-weight:800;color:#bfe8ff}
+.stage-wrap.zoomed canvas{will-change:transform}
+@media (orientation:landscape) and (max-height:560px){body.orbit-board .board-zoom-bar{display:flex}}
+.stage-wrap:fullscreen .board-zoom-bar,.stage-wrap:-webkit-full-screen .board-zoom-bar{display:flex}
+.tap-hint{margin:18px 0 0;padding:11px 14px;border-radius:10px;border:1px dashed #5b87ae66;background:#101d31;color:#9db8d8;font-size:12px;line-height:1.7}

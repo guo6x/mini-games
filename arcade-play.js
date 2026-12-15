@@ -48,6 +48,71 @@ if(['chess','sudoku','sudoku-killer'].includes(MODE)){
  document.querySelector('.game-intro')?.insertAdjacentElement('afterend',hint);
 }
 
+/* Recommended orientation is landscape for every shared-shell game (800x500 stage). */
+const ORIENTATION='landscape';
+/* Board geometry in canvas units: cell* = minimum cell, used to compute an accessible zoom. */
+const BOARD_GAMES={
+ gomoku:{cols:15,rows:15,cellW:28,cellH:28},
+ 'word-search':{cols:12,rows:12,cellW:34,cellH:34},
+ sudoku:{cols:9,rows:9,cellW:42,cellH:42},
+ minesweeper:{cols:9,rows:9,cellW:46,cellH:46},
+ chess:{cols:8,rows:8,cellW:53,cellH:53},
+ match3:{cols:8,rows:8,cellW:50,cellH:50},
+ nonogram:{cols:7,rows:7,cellW:49,cellH:49},
+ checkers:{cols:8,rows:8,cellW:52,cellH:52},
+ sokoban:{cols:9,rows:7,cellW:52,cellH:52},
+ mahjong:{cols:12,rows:4,cellW:56,cellH:79},
+ reversi:{cols:8,rows:8,cellW:51,cellH:51},
+ puzzle:{cols:3,rows:3,cellW:113,cellH:113},
+ 'sliding-puzzle':{cols:4,rows:4,cellW:93,cellH:93},
+ 'sudoku-killer':{cols:4,rows:4,cellW:78,cellH:78}
+};
+/* Only controls the engine actually handles are rendered. Tap-only games declare none. */
+const TOUCH_CONTROLS={
+ racing:[['ArrowLeft','←','向左'],['ArrowRight','→','向右']],
+ platformer:[['ArrowLeft','←','向左'],['ArrowRight','→','向右'],['Space','跳跃','跳跃']],
+ 'maze-runner':[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右']],
+ sokoban:[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右'],['KeyZ','撤销','撤销一步']],
+ 'snake-ladder':[['Space','掷骰','掷骰子']],
+ pinball:[['ArrowLeft','左挡板','左挡板'],['ArrowRight','右挡板','右挡板']],
+ crossword:[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右'],['Backspace','删除','删除字母']],
+ solitaire:[['KeyZ','撤销','撤销一步'],['Space','发牌','从牌堆发牌']],
+ tangram:[['ArrowLeft','↺','逆时针旋转'],['ArrowRight','↻','顺时针旋转']],
+ '2048':[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右']],
+ minesweeper:[['Space','插旗','切换旗帜模式']],
+ puzzle:[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右']],
+ 'sliding-puzzle':[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右']],
+ 'brick-breaker':[['ArrowLeft','←','向左'],['ArrowRight','→','向右']],
+ 'flappy-bird':[['Space','拍翼','拍翼上升']],
+ 'music-rhythm':[['KeyA','轨1','第一轨'],['KeyS','轨2','第二轨'],['KeyD','轨3','第三轨'],['KeyF','轨4','第四轨']],
+ 'pac-man':[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右']],
+ 'plane-combat':[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右'],['Space','射击','射击']],
+ pong:[['ArrowUp','↑','上移'],['ArrowDown','↓','下移']],
+ 'reaction-test':[['Space','抢答','抢答']],
+ snake:[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右']],
+ 'space-invaders':[['ArrowLeft','←','向左'],['ArrowRight','→','向右'],['Space','射击','射击']],
+ 'space-shooter':[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右'],['Space','冲刺','相位冲刺']],
+ tetris:[['ArrowLeft','←','向左'],['ArrowRight','→','向右'],['ArrowDown','↓','软降'],['ArrowUp','↻','旋转'],['Space','直落','直接落底']],
+ 'time-guardian':[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右'],['Space','时缓','时间减速']],
+ 'tic-tac-toe':[['Space','难度','切换难度']]
+};
+document.body.dataset.orientation=ORIENTATION;
+document.body.classList.toggle('orbit-board',!!BOARD_GAMES[MODE]);
+{
+ const eyebrow=document.querySelector('.game-intro .eyebrow');
+ if(eyebrow){const chip=document.createElement('span');chip.className='orientation-chip';chip.textContent='推荐横屏';eyebrow.insertAdjacentElement('afterend',chip);}
+ const guide=document.createElement('div');
+ guide.className='orientation-guide';
+ guide.setAttribute('role','note');
+ const glyph=document.createElement('span');glyph.className='rotate-glyph';glyph.setAttribute('aria-hidden','true');glyph.textContent='⟳';
+ const copy=document.createElement('div');
+ const title=document.createElement('strong');title.textContent='横屏游玩更完整';
+ const detail=document.createElement('p');detail.textContent='旋转设备后进入沉浸模式，棋盘与操作键会自动放大到可点击尺寸。';
+ copy.append(title,detail);
+ const cta=document.createElement('button');cta.type='button';cta.className='primary';cta.id='rotateCta';cta.textContent='沉浸横屏游玩';
+ guide.append(glyph,copy,cta);
+ document.querySelector('.game-intro')?.insertAdjacentElement('afterend',guide);
+}
 $('gameName').textContent=meta.name;$('gameSubtitle').textContent=meta.sub;$('gameInstructions').textContent=meta.instruction;$('gameHint').textContent=meta.hint;
 $('bestValue').textContent=best;
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
@@ -84,7 +149,48 @@ if(swipeGames.has(MODE)){
 }window.addEventListener('blur',()=>{keys.clear();if(playing&&!paused)togglePause();});
 let activeGamePointer=null;
 const relativePointer=(e)=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};};
+const board=BOARD_GAMES[MODE]||null;
+const zoomPointers=new Map();let zoomGesture=null,zoomLevel=1,panX=0,panY=0;
+const touchSpec=Array.isArray(meta.controls)?meta.controls:(TOUCH_CONTROLS[MODE]||[]);
+function updateZoomUi(){
+ const label=document.querySelector('.board-zoom-bar output');
+ if(label)label.textContent=zoomLevel.toFixed(1)+'×';
+}
+function applyZoom(next,px=panX,py=panY){
+ zoomLevel=clamp(next,1,6);
+ if(zoomLevel<=1.001){panX=0;panY=0;}else{panX=px;panY=py;}
+ canvas.style.transform=zoomLevel>1.001?`translate(${panX}px,${panY}px) scale(${zoomLevel})`:'';
+ wrap.classList.toggle('zoomed',zoomLevel>1.001);
+ updateZoomUi();
+}
+function cellCss(){if(!board)return 0;const r=canvas.getBoundingClientRect();return Math.min(board.cellW,board.cellH)*r.width/W;}
+function neededZoom(){if(!board||!canvas.offsetWidth)return 1;const base=Math.min(board.cellW,board.cellH)*canvas.offsetWidth/W;return base>0?44.4/base:1;}
+function autoFitBoard(){if(!board)return;applyZoom(document.fullscreenElement?Math.min(6,Math.max(1,neededZoom())):1);}
+function zoomDown(e){
+ e.preventDefault();
+ zoomPointers.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});
+ try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+ if(zoomPointers.size===2){const [a,b]=[...zoomPointers.values()];zoomGesture={dist:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),mid:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},zoom:zoomLevel,panX,panY};}
+}
+function zoomMove(e){
+ const p=zoomPointers.get(e.pointerId);if(!p)return;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>10)p.moved=true;
+ if(zoomPointers.size===2&&zoomGesture){
+  const [a,b]=[...zoomPointers.values()];
+  const dist=Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
+  applyZoom(zoomGesture.zoom*dist/zoomGesture.dist,zoomGesture.panX+((a.x+b.x)/2-zoomGesture.mid.x),zoomGesture.panY+((a.y+b.y)/2-zoomGesture.mid.y));
+ }else if(p.moved)applyZoom(zoomLevel,panX+dx,panY+dy);
+}
+function zoomUp(e){
+ const p=zoomPointers.get(e.pointerId);if(!p)return;
+ const wasSingle=zoomPointers.size===1;
+ zoomPointers.delete(e.pointerId);
+ if(zoomPointers.size<2)zoomGesture=null;
+ if(wasSingle&&!p.moved&&zoomLevel>1.001&&playing&&!paused&&engine.click){const at=relativePointer(e);engine.click(at.x,at.y);}
+}
 canvas.addEventListener('pointerdown',e=>{
+ if(zoomLevel>1.001){zoomDown(e);return;}
  if(MODE==='2048'||!playing||paused||!engine.click)return;
  if(MODE==='space-shooter'||MODE==='connect-dots'){
   activeGamePointer=e.pointerId;try{canvas.setPointerCapture(e.pointerId);}catch(_){}
@@ -92,10 +198,12 @@ canvas.addEventListener('pointerdown',e=>{
  const p=relativePointer(e);engine.click(p.x,p.y);
 });
 canvas.addEventListener('pointermove',e=>{
+ if(zoomPointers.has(e.pointerId)){zoomMove(e);return;}
  if(e.pointerId!==activeGamePointer||!playing||paused||!engine?.pointerMove)return;
  const p=relativePointer(e);engine.pointerMove(p.x,p.y);
 });
 const endGamePointer=e=>{
+ if(zoomPointers.has(e.pointerId)){zoomUp(e);return;}
  if(e.pointerId!==activeGamePointer)return;
  activeGamePointer=null;engine?.pointerUp?.();
 };
@@ -107,13 +215,15 @@ const immersiveBtn=document.createElement('button');
 immersiveBtn.type='button';immersiveBtn.id='immersiveBtn';immersiveBtn.textContent='沉浸游玩';
 immersiveBtn.setAttribute('aria-label','进入或退出游戏全屏模式');
 document.querySelector('.top-right').append(immersiveBtn);
-const immersion=document.createElement('div');immersion.className='immersive-controls';
-const playingWithPad=new Set(['2048','snake','pac-man','tetris','puzzle','sliding-puzzle','brick-breaker','flappy-bird','music-rhythm','racing','platformer','sokoban','pong','plane-combat','space-shooter','space-invaders','time-guardian','maze-runner','snake-ladder']);
-if(!playingWithPad.has(MODE))immersion.classList.add('minimal');
-const immersionPad=document.createElement('div');immersionPad.className='immersive-dpad';
-for(const [code,label] of [['ArrowLeft','←'],['ArrowUp','↑'],['ArrowDown','↓'],['ArrowRight','→'],['Space','动作']]){
- const b=document.createElement('button');b.type='button';b.dataset.key=code;b.textContent=label;b.setAttribute('aria-label','屏内操作 '+label);immersionPad.append(b);
+if(board){
+ const bar=document.createElement('div');bar.className='board-zoom-bar';bar.setAttribute('role','group');bar.setAttribute('aria-label','棋盘缩放');
+ const out=document.createElement('output');out.textContent='1.0×';
+ const mk=(text,label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-label',label);b.addEventListener('click',fn);return b;};
+ bar.append(mk('−','缩小棋盘',()=>applyZoom(zoomLevel/1.2)),out,mk('+','放大棋盘',()=>applyZoom(zoomLevel*1.2)),mk('适屏','恢复整屏棋盘',()=>applyZoom(1)));
+ wrap.append(bar);
 }
+const immersion=document.createElement('div');immersion.className='immersive-controls';
+const immersionPad=document.createElement('div');immersionPad.className='immersive-dpad';
 immersion.append(immersionPad);
 const immersionActions=document.createElement('div');immersionActions.className='immersive-actions';
 const pauseImm=document.createElement('button');pauseImm.type='button';pauseImm.textContent='暂停 / 继续';pauseImm.addEventListener('click',togglePause);
@@ -124,13 +234,39 @@ immersiveBtn.addEventListener('click',async()=>{
  try{await wrap.requestFullscreen();try{await screen.orientation?.lock?.('landscape');}catch(_){}}
  catch(_){notify('当前浏览器不支持全屏，可手动横屏获得更大的游戏画面。');}
 });
+$('rotateCta')?.addEventListener('click',()=>immersiveBtn.click());
 document.addEventListener('fullscreenchange',()=>{
  immersiveBtn.textContent=document.fullscreenElement?'退出沉浸':'沉浸游玩';
  if(!document.fullscreenElement){keys.clear();try{screen.orientation?.unlock?.();}catch(_){}}
+ autoFitBoard();
 });
+window.addEventListener('resize',()=>{if(document.fullscreenElement)autoFitBoard();});
 
-const actionButton=document.querySelector('.touch-panel [data-key="Space"]');const immersionAction=document.querySelector('.immersive-dpad [data-key="Space"]');if(immersionAction)immersionAction.textContent='动作';if(actionButton){actionButton.textContent=( {'flappy-bird':'拍翼','music-rhythm':'节拍','space-invaders':'射击','space-shooter':'冲刺','plane-combat':'射击','tetris':'直落','reaction-test':'抢答','minesweeper':'插旗','time-guardian':'时缓','tic-tac-toe':'难度'}[MODE]||'动作');}
-document.querySelectorAll('[data-key]').forEach(b=>{const code=b.dataset.key;const down=e=>{e.preventDefault();if(!playing||paused)return;keys.add(code);if(engine.key)engine.key(code);b.classList.add('pressed');try{b.setPointerCapture(e.pointerId);}catch(_){}};const up=e=>{e.preventDefault();keys.delete(code);b.classList.remove('pressed');};b.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(k=>b.addEventListener(k,up));});
+function bindPad(root){
+ root.querySelectorAll('[data-key]').forEach(b=>{const code=b.dataset.key;const down=e=>{e.preventDefault();e.stopPropagation();if(!playing||paused)return;keys.add(code);if(engine.key)engine.key(code);window.__orbitInput.count++;window.__orbitInput.last=code;b.classList.add('pressed');try{b.setPointerCapture(e.pointerId);}catch(_){}};const up=e=>{e.preventDefault();keys.delete(code);b.classList.remove('pressed');};b.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(k=>b.addEventListener(k,up));});
+}
+function renderControls(){
+ const panel=document.querySelector('.touch-panel');
+ const hasKey=typeof engine.key==='function';
+ const list=touchSpec.filter(([code])=>/^Arrow/.test(code)||hasKey);
+ panel.replaceChildren();
+ panel.hidden=list.length===0;
+ const hint=document.querySelector('.tap-hint');
+ if(list.length===0){
+  immersion.classList.add('minimal');
+  if(hint)hint.hidden=false;else{const p=document.createElement('p');p.className='tap-hint';p.textContent='直接点按游戏画面操作。';panel.insertAdjacentElement('afterend',p);}
+ }else{
+  immersion.classList.remove('minimal');
+  if(hint)hint.hidden=true;
+  for(const [code,label,aria] of list){
+   const b=document.createElement('button');b.type='button';b.dataset.key=code;b.textContent=label;b.setAttribute('aria-label',aria||label);panel.append(b);
+   const ib=document.createElement('button');ib.type='button';ib.dataset.key=code;ib.textContent=label;ib.setAttribute('aria-label','屏内操作 '+(aria||label));immersionPad.append(ib);
+  }
+ }
+ bindPad(panel);bindPad(immersionPad);
+}
+window.__orbitInput={count:0,last:null};
+window.__orbitStage={mode:MODE,orientation:ORIENTATION,board,get zoom(){return zoomLevel;},cellCss,controls:()=>[...document.querySelectorAll('.touch-panel [data-key]')].map(b=>b.dataset.key)};
 $('startBtn').addEventListener('click',begin);$('resetBtn').addEventListener('click',begin);$('pauseBtn').addEventListener('click',togglePause);
 $('soundToggle').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.textContent=on?'声音开':'静音';});
 $('helpBtn').addEventListener('click',()=>{const d=$('helpDialog');if(d.open)d.close();else{if(playing&&!paused)togglePause();d.showModal();}});
@@ -268,6 +404,6 @@ if(window.ORBIT_CORTEX)Object.assign(engines,window.ORBIT_CORTEX({ctx,fill,text,
 if(window.ORBIT_KINETIC)Object.assign(engines,window.ORBIT_KINETIC({ctx,fill,text,points,level,finish,notify,tone,clamp,rand,keys}));
 if(window.ORBIT_STRATEGY)Object.assign(engines,window.ORBIT_STRATEGY({ctx,fill,text,points,level,finish,notify,tone,clamp,rand,keys}));
 if(window.ORBIT_FLAGSHIP)Object.assign(engines,window.ORBIT_FLAGSHIP({ctx,fill,text,points,level,finish,notify,tone,clamp,rand,keys}));
-engine=engines[MODE]();engine.init();engine.draw();
+engine=engines[MODE]();engine.init();renderControls();engine.draw();autoFitBoard();
 requestAnimationFrame(frame);
 })();
