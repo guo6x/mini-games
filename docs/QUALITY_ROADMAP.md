@@ -89,5 +89,12 @@
 - **卡片决策字段**：`games-data.js` 59 条全部补齐 `levels`、`levelCount`、`modeCount`、`sessionLength`、`controls`、`ending`，首页卡片在描述下展示“关卡 / 时长 / 操作 / 结局”一行，帮助玩家在点击前判断投入成本。字段只描述当前实现，不承诺未完成的模式。
 - **分级收紧**：候选从 10 降到 5（2048、snake、minesweeper、tetris、space-shooter），standard 从 30 升到 35，lab 仍为 19；`featured` 继续严格等于 `qualityTier==='candidate'`，首页仍是 59 个入口。
 - **候选门槛自动化**：`tests/arcade-health.test.cjs` 新增断言，要求候选恰好 5 个、每个满足 `modeCount>=2 || levelCount>=3`、`ending==='有失败结局'` 且 `rulesTest` 指向存在的测试文件；同时检查 59 条都不含占位文案、描述长度 >= 12、标签 >= 2、六个决策字段类型正确、ending 取值只能是有/无失败结局。
-- **记忆配对差异化**：`card-memory` 保持 8 组、不计时，定位“步数最优”；`memory-game` 保持 10 组、95 秒限时，定位“限时干扰”，文案、标签与卡片字段分别强调步数与倒计时。两者仍共用 `pairFactory`，因此 `memory-game` 继续留在实验室，直到出现真正独立的压力机制。
-- **未完成事项**：本批不改任何游戏引擎，也不含真人试玩数据；候选仍只能写作“编辑候选”。
+- **记忆配对差异化**：`card-memory` 保持 8 组、不计时，定位“步数最优”；`memory-game` 保持 10 组、95 秒限时，并新增每 25 秒“星尘遮蔽”1.5 秒的真实压力机制，定位“限时干扰”。两者仍共用 `pairFactory`，因此 `memory-game` 继续留在实验室，等待真人验证其干扰强度是否合适。
+- **未完成事项**：P0 批次仍不含真人试玩数据；候选只能写作“编辑候选”，不能称为玩家认证精品。
+
+### 2026-12 P0 批次：移动端、触控与四款旗舰
+- **横屏优先（P0-1）**：57 个共享壳入口在 844×390 横屏下折叠 intro/统计侧栏，舞台按视口高度铺开，完整 canvas 与暂停/重新挑战无需滚动即可看到；390×844 竖屏首屏显示旋转引导，并把“沉浸游玩”做成主 CTA。所有入口标注“推荐横屏”。
+- **棋盘可点（P0-2）**：gomoku、word-search、sudoku、minesweeper、chess、match3、nonogram、checkers、sokoban、mahjong 等棋盘入口在横屏/沉浸模式提供 1–6× 放大、双指缩放与拖动平移；沉浸横屏下最小格自动放大到 ≥44 CSS px，browser-smoke 对每个棋盘入口断言实际格尺寸。
+- **触控诚实化（P0-3）**：`.touch-panel` 改为按引擎实际 key/click 能力生成，tap-only 页面不再出现方向键或“动作”假按钮；动作标签按玩法写成插旗、撤销、提示、直落、暂存、冲刺等。所有可见触控键 ≥44×44，并在 browser-smoke 中逐个断言会触发引擎输入。
+- **四款旗舰（P0-5）**：2048 增加 4×4/5×5 目标模式；snake 增加经典/障碍星带、速度曲线与每日种子；minesweeper 增加 3 难度、计时、chord；tetris 增加马拉松/40 行冲刺、等级提速、NEXT 预览与 C 暂存。四款都支持分模式最佳记录、失败/胜利复盘与再来一局，并由 `orbit-classics-core.js` 的纯规则单测 + Playwright 胜负路径覆盖。
+- **验证口径**：`node --test tests/*.test.cjs` 74 项通过；`browser-smoke` 覆盖桌面、390×844 竖屏、844×390 横屏三套视口；另跑 flagship-modes、legacy-audit、routes、vector、hyperfold 浏览器回归。仍未做真机性能与 5 人以上真人试玩，不能据此宣称精品。

@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const vmContext={};vm.runInNewContext(fs.readFileSync('games-data.js','utf8')+'\n;globalThis.items=GAMES_DATA;',vmContext);const games=Array.from(vmContext.items);const legacy=games.filter(g=>g.dimension==='2d');
-const TAP_ONLY=['chess','gomoku','reversi','match3','mahjong','nonogram','word-search','sudoku','jigsaw-puzzle','dress-up','hangman','checkers','tower-defense','spot-difference','cooking','farm','connect-dots','color-match','card-memory','memory-game','number-memory','quiz','geography','bubble-shooter','city-builder','fishing','pet-care','sudoku-killer','typing-game','math-game'];
+const TAP_ONLY=['chess','gomoku','reversi','match3','mahjong','nonogram','word-search','sudoku','jigsaw-puzzle','dress-up','hangman','checkers','tower-defense','spot-difference','cooking','farm','color-match','card-memory','memory-game','number-memory','quiz','geography','bubble-shooter','city-builder','fishing','pet-care','sudoku-killer','typing-game','math-game'];
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']});const errors=[];
 try{
  const desktop=await browser.newPage({viewport:{width:1440,height:960}});
