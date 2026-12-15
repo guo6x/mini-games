@@ -92,6 +92,15 @@ test('only five candidates remain and each clears the promotion bar',()=>{
  }
 });
 
+test('the two memory entries stay distinct without removing either route',()=>{
+ const card=games.find(g=>g.id==='card-memory'),timed=games.find(g=>g.id==='memory-game');
+ assert.ok(card&&timed,'both memory entries must stay reachable');
+ assert.notEqual(card.description,timed.description);
+ assert.notEqual(card.levels,timed.levels);
+ assert.ok(card.tags.includes('步数最优'),'card-memory keeps its move-optimal identity');
+ assert.ok(timed.tags.includes('限时干扰'),'memory-game keeps its timed-interference identity');
+ assert.equal(card.qualityTier,'standard');assert.equal(timed.qualityTier,'lab');
+});
 test('the twelve former placeholder entries now describe their real rules',()=>{
  const ids=['city-builder','dress-up','fishing','geography','jigsaw-puzzle','nonogram','pet-care','pinball','quiz','snake-ladder','sokoban','sudoku-killer'];
  for(const id of ids){
