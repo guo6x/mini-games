@@ -27,7 +27,8 @@ Object.assign(map,window.ORBIT_FLAGSHIP_META||{});
 if(!map[MODE])return;
 const meta=map[MODE], keys=new Set();
 let engine,playing=false,paused=false,ended=false,last=0,score=0,best=0,elapsed=0;
-try{best=Number(localStorage.getItem('orbit-best-'+MODE))||0;}catch(e){}
+const bestKey=m=>'orbit-best-'+MODE+(m?':'+m:'');
+const readBest=m=>{try{return Number(localStorage.getItem(bestKey(m)))||0;}catch(e){return 0;}};
 document.documentElement.style.setProperty('--game-accent',meta.accent);
 document.title=meta.name+' · ORBIT ARCADE';
 
@@ -55,7 +56,7 @@ const BOARD_GAMES={
  gomoku:{cols:15,rows:15,cellW:28,cellH:28},
  'word-search':{cols:12,rows:12,cellW:34,cellH:34},
  sudoku:{cols:9,rows:9,cellW:42,cellH:42},
- minesweeper:{cols:9,rows:9,cellW:46,cellH:46},
+ minesweeper:{cols:16,rows:16,cellW:24,cellH:24},
  chess:{cols:8,rows:8,cellW:53,cellH:53},
  match3:{cols:8,rows:8,cellW:50,cellH:50},
  nonogram:{cols:7,rows:7,cellW:49,cellH:49},
@@ -76,6 +77,7 @@ const TOUCH_CONTROLS={
  'snake-ladder':[['Space','掷骰','掷骰子']],
  pinball:[['ArrowLeft','左挡板','左挡板'],['ArrowRight','右挡板','右挡板']],
  crossword:[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右'],['Backspace','删除','删除字母']],
+ 'connect-dots':[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右'],['Space','提示','显示提示'],['KeyZ','撤销','撤销一步'],['Delete','清除','清除当前线路']],
  solitaire:[['KeyZ','撤销','撤销一步'],['Space','发牌','从牌堆发牌']],
  tangram:[['ArrowLeft','↺','逆时针旋转'],['ArrowRight','↻','顺时针旋转']],
  '2048':[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右']],
@@ -92,12 +94,21 @@ const TOUCH_CONTROLS={
  snake:[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右']],
  'space-invaders':[['ArrowLeft','←','向左'],['ArrowRight','→','向右'],['Space','射击','射击']],
  'space-shooter':[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右'],['Space','冲刺','相位冲刺']],
- tetris:[['ArrowLeft','←','向左'],['ArrowRight','→','向右'],['ArrowDown','↓','软降'],['ArrowUp','↻','旋转'],['Space','直落','直接落底']],
+ tetris:[['ArrowLeft','←','向左'],['ArrowRight','→','向右'],['ArrowDown','↓','软降'],['ArrowUp','↻','旋转'],['Space','直落','直接落底'],['KeyC','暂存','暂存当前方块']],
  'time-guardian':[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右'],['Space','时缓','时间减速']],
  'tic-tac-toe':[['Space','难度','切换难度']]
 };
-document.body.dataset.orientation=ORIENTATION;
-document.body.classList.toggle('orbit-board',!!BOARD_GAMES[MODE]);
+/* Flagship mode selectors. Every mode keeps its own personal best. */
+const GAME_MODES={
+ '2048':{default:'4x4',options:[{id:'4x4',label:'4×4 · 目标 2048'},{id:'5x5',label:'5×5 · 目标 4096'}]},
+ snake:{default:'classic',options:[{id:'classic',label:'经典 · 速度曲线'},{id:'obstacle',label:'障碍星带 · 每日种子'}]},
+ minesweeper:{default:'beginner',unit:' 秒',options:[{id:'beginner',label:'初级 9×9 · 10 雷',order:'min'},{id:'intermediate',label:'中级 12×12 · 24 雷',order:'min'},{id:'expert',label:'高级 16×16 · 40 雷',order:'min'}]},
+ tetris:{default:'marathon',options:[{id:'marathon',label:'马拉松 · 无限'},{id:'sprint',label:'40 行冲刺'}]}
+};
+const modeConfig=GAME_MODES[MODE]||null;
+let selectedMode=modeConfig?modeConfig.default:null;
+best=readBest(selectedMode);
+document.body.dataset.orientation=ORIENTATION;document.body.classList.toggle('orbit-board',!!BOARD_GAMES[MODE]);
 {
  const eyebrow=document.querySelector('.game-intro .eyebrow');
  if(eyebrow){const chip=document.createElement('span');chip.className='orientation-chip';chip.textContent='推荐横屏';eyebrow.insertAdjacentElement('afterend',chip);}
@@ -124,8 +135,18 @@ function notify(s){$('liveFeedback').textContent=s;}
 function points(n){score=Math.max(0,Math.floor(n));$('scoreValue').textContent=score;}
 function level(s){$('levelValue').textContent=s;}
 function tone(freq=500){if($('soundToggle').getAttribute('aria-pressed')!=='true')return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=tone.context||(tone.context=new AC());if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.095);o.start();o.stop(ac.currentTime+.1);}catch(e){}}
-function finish(message){if(ended)return;playing=false;ended=true;paused=false;keys.clear();$('pauseBtn').textContent='暂停';$('statusPill').textContent='已完成';best=Math.max(best,score);$('bestValue').textContent=best;try{localStorage.setItem('orbit-best-'+MODE,String(best));}catch(e){}$('overlay').hidden=false;$('overlayKicker').textContent='ROUND COMPLETE';$('overlayTitle').textContent=message;$('overlayDescription').textContent='本局 '+score+' 分 · 个人最佳 '+best+' 分';$('startBtn').textContent='再来一局';notify(message);tone(750);}
-function begin(){engine=engines[MODE]();points(0);level('01');elapsed=0;engine.init();ended=false;paused=false;playing=true;$('overlay').hidden=true;$('statusPill').textContent='进行中';$('pauseBtn').textContent='暂停';$('startBtn').textContent='重新开始';notify('挑战开始，祝你好运！');tone(520);}
+function finish(message,detail){if(ended)return;playing=false;ended=true;paused=false;keys.clear();$('pauseBtn').textContent='暂停';$('statusPill').textContent='已完成';
+ const raw=detail&&Object.prototype.hasOwnProperty.call(detail,'best')?detail.best:score;
+ if(raw!=null){
+  const order=(detail&&detail.order)||(modeConfig&&modeConfig.options.find(o=>o.id===selectedMode)?.order)||'max';
+  const improved=order==='min'?(best<=0||raw<best):raw>best;
+  if(improved){best=raw;try{localStorage.setItem(bestKey(selectedMode),String(best));}catch(e){}}
+ }
+ $('bestValue').textContent=best;
+ const lines=detail&&Array.isArray(detail.lines)?detail.lines.slice():[];
+ lines.push('本局 '+score+' 分');lines.push('个人最佳 '+best+(modeConfig?.unit||' 分'));
+ $('overlay').hidden=false;$('overlayKicker').textContent='ROUND COMPLETE';$('overlayTitle').textContent=message;$('overlayDescription').textContent=lines.join(' · ');$('startBtn').textContent='再来一局';notify(message);tone(750);}
+function begin(){engine=engines[MODE]();if(selectedMode)engine.mode=selectedMode;points(0);level('01');elapsed=0;engine.init();ended=false;paused=false;playing=true;$('overlay').hidden=true;$('statusPill').textContent='进行中';$('pauseBtn').textContent='暂停';$('startBtn').textContent='重新开始';notify('挑战开始，祝你好运！');tone(520);}
 function togglePause(){if(!playing||ended)return;paused=!paused;keys.clear();$('pauseBtn').textContent=paused?'继续':'暂停';$('statusPill').textContent=paused?'已暂停':'进行中';notify(paused?'游戏暂停':'继续挑战');}
 function frame(t){requestAnimationFrame(frame);if(!engine)return;const dt=last?Math.min(.04,(t-last)/1000):0;last=t;if(playing&&!paused){elapsed+=dt;engine.update(dt);}engine.draw();}
 const controlKeys=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD','KeyP','KeyR','KeyZ','Digit1','Digit2','Digit3','Digit4']);
@@ -266,7 +287,18 @@ function renderControls(){
  bindPad(panel);bindPad(immersionPad);
 }
 window.__orbitInput={count:0,last:null};
-window.__orbitStage={mode:MODE,orientation:ORIENTATION,board,get zoom(){return zoomLevel;},cellCss,controls:()=>[...document.querySelectorAll('.touch-panel [data-key]')].map(b=>b.dataset.key)};
+window.__orbitStage={mode:MODE,orientation:ORIENTATION,board,get zoom(){return zoomLevel;},cellCss,controls:()=>[...document.querySelectorAll('.touch-panel [data-key]')].map(b=>b.dataset.key),get engine(){return engine;},get gameMode(){return selectedMode;},bestKey};
+if(modeConfig){
+ const box=document.querySelector('.overlay-box');
+ const selector=document.createElement('div');selector.className='mode-selector';selector.setAttribute('role','group');selector.setAttribute('aria-label','选择模式或难度');
+ for(const option of modeConfig.options){
+  const b=document.createElement('button');b.type='button';b.dataset.mode=option.id;b.textContent=option.label;b.setAttribute('aria-pressed',String(option.id===selectedMode));
+  b.addEventListener('click',()=>{selectedMode=option.id;selector.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.mode===selectedMode)));best=readBest(selectedMode);$('bestValue').textContent=best;if(engine&&!playing){engine.mode=selectedMode;points(0);level('01');engine.init();engine.draw();}});
+  selector.append(b);
+ }
+ box.insertBefore(selector,$('startBtn'));
+}
+window.__orbitModes={options:modeConfig?modeConfig.options:[],get selected(){return selectedMode;},select:id=>{const b=document.querySelector('.mode-selector [data-mode="'+id+'"]');b?.click();},bestFor:id=>readBest(id),bestKey};
 $('startBtn').addEventListener('click',begin);$('resetBtn').addEventListener('click',begin);$('pauseBtn').addEventListener('click',togglePause);
 $('soundToggle').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.textContent=on?'声音开':'静音';});
 $('helpBtn').addEventListener('click',()=>{const d=$('helpDialog');if(d.open)d.close();else{if(playing&&!paused)togglePause();d.showModal();}});
@@ -404,6 +436,6 @@ if(window.ORBIT_CORTEX)Object.assign(engines,window.ORBIT_CORTEX({ctx,fill,text,
 if(window.ORBIT_KINETIC)Object.assign(engines,window.ORBIT_KINETIC({ctx,fill,text,points,level,finish,notify,tone,clamp,rand,keys}));
 if(window.ORBIT_STRATEGY)Object.assign(engines,window.ORBIT_STRATEGY({ctx,fill,text,points,level,finish,notify,tone,clamp,rand,keys}));
 if(window.ORBIT_FLAGSHIP)Object.assign(engines,window.ORBIT_FLAGSHIP({ctx,fill,text,points,level,finish,notify,tone,clamp,rand,keys}));
-engine=engines[MODE]();engine.init();renderControls();engine.draw();autoFitBoard();
+engine=engines[MODE]();if(selectedMode)engine.mode=selectedMode;engine.init();renderControls();engine.draw();autoFitBoard();
 requestAnimationFrame(frame);
 })();

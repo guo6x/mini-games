@@ -5,7 +5,7 @@ try{
  const page=await browser.newPage({viewport:{width:1024,height:768}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  async function start(id){await page.goto('http://127.0.0.1:4173/'+id+'.html');await page.locator('#startBtn').click();}
  async function tap(x,y){const c=page.locator('#stage'),b=await c.boundingBox();await c.click({position:{x:x*b.width/800,y:y*b.height/500}});}
- await start('minesweeper');await tap(106,86);assert.ok(Number(await page.locator('#scoreValue').textContent())>0,'First mine click must be safe and reveal cells');
+ await start('minesweeper');await tap(210,96);assert.ok(Number(await page.locator('#scoreValue').textContent())>0,'First mine click must be safe and reveal cells');
  await start('tic-tac-toe');await tap(275,137);assert.ok((await page.locator('#levelValue').textContent()).length>0);
  await start('sudoku');await tap(180,92);await page.keyboard.press('Digit5');assert.ok((await page.locator('#levelValue').textContent()).includes('EMPTY'));
  await start('snake');await page.keyboard.press('ArrowDown');assert.ok((await page.locator('#levelValue').textContent()).length>0);

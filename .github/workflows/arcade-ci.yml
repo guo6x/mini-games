@@ -17,6 +17,8 @@ jobs:
           node --check arcade-kinetic.js
           node --check arcade-strategy.js
           node --check arcade-completion.js
+          node --check orbit-classics-core.js
+          node --test tests/orbit-classics.test.cjs
           node --check orbit-nebula-core.js
           node --check orbit-nebula-strike.js
           node --check orbit-routes-core.js
@@ -46,6 +48,7 @@ jobs:
           sleep 2
           node tests/browser-smoke.cjs
           node tests/legacy-audit.cjs
+          node tests/flagship-modes.cjs
           node tests/vector-playthrough.cjs
           node tests/orbit-routes-browser.cjs
           node tests/vector-visual.cjs
