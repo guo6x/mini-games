@@ -236,14 +236,14 @@ const GAMES_DATA = [
     "icon": "🎮",
     "category": "casual",
     "difficulty": "medium",
-    "description": "根据订单收集三类食材，连续制作料理。",
+    "description": "从 20 道菜谱中随机抽取订单，选出三种食材按时交付。",
     "tags": [
       "料理",
       "订单"
     ],
-    "levels": "8 份订单",
-    "levelCount": 8,
-    "modeCount": 1,
+    "levels": "20 道菜谱 · 3 档订单量",
+    "levelCount": 20,
+    "modeCount": 3,
     "sessionLength": "1–3 分钟",
     "controls": "点击食材 / 触控",
     "ending": "有失败结局",
@@ -254,7 +254,7 @@ const GAMES_DATA = [
     "edition": "unified-v3",
     "qualityTier": "lab",
     "dimension": "2d",
-    "qualityNote": "订单和烹饪步骤过于固定，长期挑战不足"
+    "qualityNote": "菜谱已扩至 20 道并按订单量分档，仍缺少烹饪过程与食材反馈动画"
   },
   {
     "id": "crossword",
@@ -262,16 +262,16 @@ const GAMES_DATA = [
     "icon": "🔤",
     "category": "puzzle",
     "difficulty": "hard",
-    "description": "横纵单词交叉的三关英文字母填字挑战。",
+    "description": "在 10 道横纵交叉的英文单词方阵中填字，分三档难度。",
     "tags": [
       "英文",
       "词汇",
       "填字"
     ],
-    "levels": "3 关",
-    "levelCount": 3,
-    "modeCount": 1,
-    "sessionLength": "5–10 分钟",
+    "levels": "10 题 · 3 档",
+    "levelCount": 10,
+    "modeCount": 3,
+    "sessionLength": "4–10 分钟",
     "controls": "键盘字母 / 触控输入",
     "ending": "无失败结局",
     "file": "crossword.html",
@@ -288,15 +288,15 @@ const GAMES_DATA = [
     "icon": "🎮",
     "category": "casual",
     "difficulty": "medium",
-    "description": "按四轮主题挑发型、上衣、下装与饰品，评分到 75 分才进入下一主题。",
+    "description": "按主题搭配发型、上衣、下装与饰品，在 8 个主题中争取评分达标。",
     "tags": [
       "换装",
       "评分"
     ],
-    "levels": "4 个主题",
-    "levelCount": 4,
-    "modeCount": 1,
-    "sessionLength": "2–4 分钟",
+    "levels": "8 个主题 · 3 档",
+    "levelCount": 8,
+    "modeCount": 3,
+    "sessionLength": "3–8 分钟",
     "controls": "点击单品 / 触控",
     "ending": "无失败结局",
     "file": "dress-up.html",
@@ -306,7 +306,7 @@ const GAMES_DATA = [
     "edition": "unified-v2",
     "qualityTier": "lab",
     "dimension": "2d",
-    "qualityNote": "主题答案固定，创作自由度和造型反馈不足"
+    "qualityNote": "已扩至 8 个主题并分档，评分仍按固定答案判定，创作自由度有限"
   },
   {
     "id": "farm",
@@ -395,10 +395,10 @@ const GAMES_DATA = [
       "地理",
       "定位"
     ],
-    "levels": "12 座城市",
-    "levelCount": 12,
-    "modeCount": 1,
-    "sessionLength": "约 2 分钟",
+    "levels": "40 座城市 · 3 档规模",
+    "levelCount": 40,
+    "modeCount": 3,
+    "sessionLength": "2–4 分钟",
     "controls": "点击地图 / 触控",
     "ending": "有失败结局",
     "file": "geography.html",
@@ -408,7 +408,7 @@ const GAMES_DATA = [
     "edition": "unified-v2",
     "qualityTier": "lab",
     "dimension": "2d",
-    "qualityNote": "题库、地图交互与空间知识反馈仍有限"
+    "qualityNote": "城市库已扩至 40 座并分档，地图仍为简化轮廓，缺少区域练习反馈"
   },
   {
     "id": "gomoku",
@@ -441,15 +441,15 @@ const GAMES_DATA = [
     "icon": "🔤",
     "category": "puzzle",
     "difficulty": "medium",
-    "description": "利用英文线索猜词，八次失误机会内解码成功。",
+    "description": "利用英文线索猜词，60 个词分三档，八次失误机会内解码。",
     "tags": [
       "单词",
       "猜谜"
     ],
-    "levels": "5 个单词",
-    "levelCount": 5,
-    "modeCount": 1,
-    "sessionLength": "2–4 分钟",
+    "levels": "60 个单词 · 3 档词长",
+    "levelCount": 60,
+    "modeCount": 3,
+    "sessionLength": "2–6 分钟",
     "controls": "键盘 A–Z / 点击",
     "ending": "有失败结局",
     "file": "hangman.html",
@@ -669,15 +669,15 @@ const GAMES_DATA = [
     "icon": "▦",
     "category": "puzzle",
     "difficulty": "medium",
-    "description": "按行列数字提示推理填色，逐格还原三幅 7×7 像素图案。",
+    "description": "按行列数字提示推理填色，在 20 幅 7×7 / 10×10 像素画中还原图案。",
     "tags": [
       "数织",
       "推理"
     ],
-    "levels": "3 幅图案",
-    "levelCount": 3,
-    "modeCount": 1,
-    "sessionLength": "3–6 分钟",
+    "levels": "20 幅图案 · 7×7 / 10×10",
+    "levelCount": 20,
+    "modeCount": 3,
+    "sessionLength": "3–8 分钟",
     "controls": "点击格子 / 触控",
     "ending": "无失败结局",
     "file": "nonogram.html",
@@ -896,14 +896,14 @@ const GAMES_DATA = [
     "icon": "🧠",
     "category": "puzzle",
     "difficulty": "medium",
-    "description": "12 道常识题每题 15 秒，点选项或按 1–4 作答，连对加分。",
+    "description": "108 道题分三档，每局随机抽 12 题限时作答，连对加分。",
     "tags": [
       "知识",
       "答题"
     ],
-    "levels": "12 道题",
-    "levelCount": 12,
-    "modeCount": 1,
+    "levels": "108 道题 · 每局 12 题",
+    "levelCount": 108,
+    "modeCount": 3,
     "sessionLength": "1–2 分钟",
     "controls": "点击选项 / 数字键 1–4",
     "ending": "无失败结局",
@@ -914,7 +914,7 @@ const GAMES_DATA = [
     "edition": "unified-v2",
     "qualityTier": "lab",
     "dimension": "2d",
-    "qualityNote": "题库与学习反馈比较基础，缺少进阶模式"
+    "qualityNote": "题库已扩至 108 题并分三档，仍缺少错题回顾与长期学习进度"
   },
   {
     "id": "racing",
@@ -1075,15 +1075,15 @@ const GAMES_DATA = [
     "icon": "📦",
     "category": "action",
     "difficulty": "medium",
-    "description": "方向键把箱子推上发光目标，三关箱子逐关增加，可按 Z 撤销一步。",
+    "description": "方向键把箱子推上发光目标，20 关分三档，可按 Z 撤销一步。",
     "tags": [
       "推箱",
       "解谜"
     ],
-    "levels": "3 关",
-    "levelCount": 3,
-    "modeCount": 1,
-    "sessionLength": "3–8 分钟",
+    "levels": "20 关 · 3 档",
+    "levelCount": 20,
+    "modeCount": 3,
+    "sessionLength": "3–12 分钟",
     "controls": "方向键 / 触控 + 撤销",
     "ending": "无失败结局",
     "file": "sokoban.html",
@@ -1092,7 +1092,8 @@ const GAMES_DATA = [
     "revamped": true,
     "edition": "unified-v2",
     "qualityTier": "standard",
-    "dimension": "2d"
+    "dimension": "2d",
+    "qualityNote": "已扩至 20 关并加入可解性断言，仍无失败态，暂不重新晋级"
   },
   {
     "id": "solitaire",
@@ -1183,15 +1184,15 @@ const GAMES_DATA = [
     "icon": "🎮",
     "category": "puzzle",
     "difficulty": "medium",
-    "description": "比较双图，找出每幅星景的五处差异。",
+    "description": "比较双图，在 6 幅手工星景中找出每幅的 5 处差异。",
     "tags": [
       "找不同",
       "观察"
     ],
-    "levels": "3 幅星景",
-    "levelCount": 3,
-    "modeCount": 1,
-    "sessionLength": "2–4 分钟",
+    "levels": "6 幅手工星景 · 3 档",
+    "levelCount": 6,
+    "modeCount": 3,
+    "sessionLength": "2–5 分钟",
     "controls": "点击画面 / 触控",
     "ending": "无失败结局",
     "file": "spot-difference.html",
@@ -1201,7 +1202,7 @@ const GAMES_DATA = [
     "edition": "unified-v3",
     "qualityTier": "lab",
     "dimension": "2d",
-    "qualityNote": "随机几何画面辨识度不足，缺少精心设计的关卡"
+    "qualityNote": "已改为 6 幅手工构图并分档，仍可继续扩充至 12 幅"
   },
   {
     "id": "sudoku-killer",
@@ -1259,16 +1260,16 @@ const GAMES_DATA = [
     "icon": "🔶",
     "category": "puzzle",
     "difficulty": "medium",
-    "description": "辨认七块拼图并旋转归位，拼成三组星景。",
+    "description": "辨认七块拼图并旋转归位，在 12 幅星景目标中完成拼合。",
     "tags": [
       "空间",
       "旋转",
       "拼图"
     ],
-    "levels": "3 幅星景",
-    "levelCount": 3,
-    "modeCount": 1,
-    "sessionLength": "3–6 分钟",
+    "levels": "12 幅星景 · 3 档",
+    "levelCount": 12,
+    "modeCount": 3,
+    "sessionLength": "3–10 分钟",
     "controls": "点击拼块 / 方向键旋转",
     "ending": "无失败结局",
     "file": "tangram.html",
@@ -1387,14 +1388,14 @@ const GAMES_DATA = [
     "icon": "⌨️",
     "category": "action",
     "difficulty": "easy",
-    "description": "快速准确输入宇航英文单词，积累连击积分。",
+    "description": "在 60 秒内准确输入 210 个分级宇航词汇，积累连击积分。",
     "tags": [
       "打字",
       "速度"
     ],
-    "levels": "单局 60 秒",
-    "levelCount": 0,
-    "modeCount": 1,
+    "levels": "210 词 · 3 档 · 单局 60 秒",
+    "levelCount": 210,
+    "modeCount": 3,
     "sessionLength": "约 60 秒",
     "controls": "键盘输入 / 触控输入框",
     "ending": "无失败结局",
@@ -1405,7 +1406,7 @@ const GAMES_DATA = [
     "edition": "unified-v3",
     "qualityTier": "lab",
     "dimension": "2d",
-    "qualityNote": "词库较小，难度曲线和长期目标不足"
+    "qualityNote": "词库已扩至 210 词并分三档，仍缺少逐键反馈与长期课程"
   },
   {
     "id": "word-chain",
@@ -1413,16 +1414,16 @@ const GAMES_DATA = [
     "icon": "🀄",
     "category": "puzzle",
     "difficulty": "medium",
-    "description": "根据汉字首尾衔接规则完成 12 轮成语挑战。",
+    "description": "从 5 条成语链中随机抽一条，按首尾字接龙，干扰项含同音、形近与同首字。",
     "tags": [
       "中文",
       "成语",
       "接龙"
     ],
-    "levels": "12 轮",
-    "levelCount": 12,
-    "modeCount": 1,
-    "sessionLength": "2–3 分钟",
+    "levels": "5 条链 · 3 档长度",
+    "levelCount": 5,
+    "modeCount": 3,
+    "sessionLength": "1–3 分钟",
     "controls": "点击选项 / 数字键 1–3",
     "ending": "有失败结局",
     "file": "word-chain.html",
@@ -1432,7 +1433,7 @@ const GAMES_DATA = [
     "edition": "unified-v3",
     "qualityTier": "lab",
     "dimension": "2d",
-    "qualityNote": "干扰选项过于明显，推理难度不足"
+    "qualityNote": "干扰项已改为同音/形近/同首字，链长分档，仍缺少释义讲解"
   },
   {
     "id": "word-search",
@@ -1440,14 +1441,14 @@ const GAMES_DATA = [
     "icon": "🔎",
     "category": "puzzle",
     "difficulty": "easy",
-    "description": "在字母网格中找到隐藏的单词。",
+    "description": "在太空、海洋、城市三套主题词库中沿横竖斜方向找出隐藏单词。",
     "tags": [
       "单词",
       "搜索"
     ],
-    "levels": "8 个单词",
-    "levelCount": 0,
-    "modeCount": 1,
+    "levels": "3 主题 · 48 词",
+    "levelCount": 48,
+    "modeCount": 3,
     "sessionLength": "2–3 分钟",
     "controls": "点击起点终点 / 触控",
     "ending": "有失败结局",

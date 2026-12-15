@@ -6,12 +6,12 @@ window.ORBIT_CORTEX_META={
  'memory-game':{name:'记忆超频',sub:'20 张卡 · 10 组匹配 · 限时',instruction:'翻开两张卡片并记住位置，配对成功会锁定；在倒计时结束前消除所有卡片。',hint:'相邻区域逐步排查，比随机点击更有效。',accent:'#86e9fa'},
  'color-match':{name:'色彩干扰实验',sub:'斯特鲁普挑战 · 读颜色而非汉字',instruction:'看大字显示的墨水颜色，选择对应颜色名称，而不是阅读字面含义。持续 40 秒。',hint:'快速盯住字形的颜色；连对会提升倍率。',accent:'#ffd383'},
  'connect-dots':{name:'星际连线',sub:'依次连接序号 · 清晰路径 · 三轮挑战',instruction:'从 1 开始依次点击发光节点连接星际路线。点击错误节点扣时间，通关开启下一张星图。',hint:'先扫视路线再点击，留意较远的编号。',accent:'#9cdefb'},
- hangman:{name:'解码单词',sub:'英文猜词 · 字母推理 · 八次失误机会',instruction:'使用键盘 A–Z，或点击字母选择区。猜对显示对应位置，猜错失去一次尝试。',hint:'从 E、A、O、I 等常见元音开始。',accent:'#b9ffc8'},
+ hangman:{name:'解码单词',sub:'60 个英文词 · 三档词长 · 八次失误机会',instruction:'使用键盘 A–Z，或点击字母选择区。猜对显示对应位置，猜错失去一次尝试。开局可选择短词、中词或长词三档词库。',hint:'从 E、A、O、I 等常见元音开始。',accent:'#b9ffc8'},
  minesweeper:{name:'深空扫雷',sub:'9×9 方格 · 10 颗地雷 · 推理求生',instruction:'点击格子揭开，首次点击一定安全；点击右侧“旗帜模式”按钮或按空格切换标记，找出全部安全格。',hint:'数字表示周围八格中地雷的数量。',accent:'#8cdaff'},
  'number-memory':{name:'数字闪忆',sub:'闪现记忆 · 序列还原 · 十轮挑战',instruction:'观察数字短暂出现，然后选择正确的数字序列。回答正确会增加长度、缩短观察时间。',hint:'尝试按 2–3 位分组记忆，而非逐位背诵。',accent:'#ffdb9a'},
  puzzle:{name:'九宫数字迷阵',sub:'3×3 滑块 · 20 次随机打乱 · 思路训练',instruction:'点击与空白格相邻的数字使它移动，恢复 1–8 的正确顺序。',hint:'先处理顶部一行，再处理最后两行。',accent:'#97eaff'},
  'sliding-puzzle':{name:'15 数码挑战',sub:'4×4 滑块 · 真实可解 · 步数统计',instruction:'点击空白格上下左右相邻的方块，目标是从 1 排列到 15，空格位于右下角。',hint:'从左上角开始逐行归位，避免打乱已经完成的部分。',accent:'#b9b2ff'},
- 'spot-difference':{name:'星图找不同',sub:'双画面对比 · 找出 5 处差异 · 三幅作品',instruction:'比较左右两侧场景，点击任意一侧不同的位置；每轮找全 5 处进入下一关。',hint:'从形状、亮度、位置和多出的物体找线索。',accent:'#ffbdd7'},
+ 'spot-difference':{name:'星图找不同',sub:'双画面对比 · 6 幅手工星景 · 每幅 5 处差异',instruction:'比较左右两侧场景，点击任意一侧不同的位置；每轮找全 5 处进入下一幅手工星景。',hint:'从形状、亮度、位置和多出的物体找线索。',accent:'#ffbdd7'},
  sudoku:{name:'经典数独 · 逻辑九宫',sub:'9×9 完整数独 · 合法棋盘 · 笔记挑战',instruction:'点击方格选中，用数字键 1–9 或画面下方数字键盘填数；按 Delete 清空，填满且满足数独规则通关。',hint:'优先寻找缺数最少的行、列和九宫格。',accent:'#a7fad6'}
 };
 window.ORBIT_CORTEX=api=>{
@@ -69,14 +69,13 @@ window.ORBIT_CORTEX=api=>{
   draw(){backdrop('星际连线','节点 '+this.idx+' / '+this.nodes.length+' · 剩余 '+Math.ceil(this.time)+' 秒');const done=this.nodes.filter(n=>n.id<=this.idx).sort((a,b)=>a.id-b.id);ctx.strokeStyle='#67f2dd';ctx.lineWidth=4;ctx.beginPath();done.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();for(const n of this.nodes){const active=n.id===this.idx+1,completed=n.id<=this.idx;spark(n.x,n.y,active?25:21,completed?'#286e6d':active?'#70f0d1':'#284561');T(n.id,n.x,n.y,19,active?'#083245':'#e4f3ff');}text('目标 '+(this.idx+1)+'    错点 -2 秒',34,469,17,'#b7deed');}
  }),
  hangman:()=>({
-  pool:[['ORBIT','围绕天体的轨道'],['ROCKET','能够自行推进的飞行器'],['ENGINE','将能量转化为机械动力'],['GALAXY','恒星组成的巨大系统'],['MISSION','需要执行的任务'],['PLANET','绕恒星运行的大型天体'],['THRUST','推进力'],['GRAVITY','物体之间的引力'],['VECTOR','有方向和大小的量'],['FLIGHT','飞行'],['COMPUTER','电子计算设备']],
-  init(){this.round=0;this.total=0;this.next();},
-  next(){const idx=Math.floor(rand(0,this.pool.length));[this.answer,this.clue]=this.pool[idx];this.guesses=new Set();this.wrong=0;level('ROUND '+(this.round+1)+'/5');notify('输入英文字符，最多允许 8 次猜错。');},
+  init(){const pack=window.ORBIT_CONTENT&&window.ORBIT_CONTENT.hangman;const cfg=pack&&pack.modes[this.mode]||null;this.pool=cfg?cfg.words:[['ORBIT','围绕天体的轨道']];this.used=new Set();this.round=0;this.total=0;this.next();},
+  next(){const avail=this.pool.filter(w=>!this.used.has(w[0]));if(!avail.length){finish('全部单词解码成功！');return;}const pick=avail[Math.floor(rand(0,avail.length))];this.used.add(pick[0]);[this.answer,this.clue]=pick;this.guesses=new Set();this.wrong=0;level('ROUND '+(this.round+1)+'/5');notify('输入英文字符，最多允许 8 次猜错。');},
   guess(letter){if(!/^[A-Z]$/.test(letter)||this.guesses.has(letter))return;this.guesses.add(letter);if(!this.answer.includes(letter)){this.wrong++;tone(190);}else tone(560);if([...this.answer].every(l=>this.guesses.has(l))){this.total+=Math.max(20,180-this.wrong*20);points(this.total);this.round++;if(this.round>=5){finish('全部单词解码成功！');return;}this.next();return;}if(this.wrong>=8)finish('解码失败 · 正确答案 '+this.answer);},
   key(k){if(/^Key[A-Z]$/.test(k))this.guess(k[3]);},
   click(x,y){if(!hit(x,y,60,310,700,148))return;const col=Math.floor((x-60)/54),row=Math.floor((y-310)/74),i=row*13+col;if(col>=0&&col<13&&row<2&&i<26)this.guess(String.fromCharCode(65+i));},
   update(){},
-  draw(){backdrop('解码单词','线索：'+this.clue);const letters=[...this.answer].map(l=>this.guesses.has(l)?l:'_');T(letters.join(' '),400,179,43,'#f3f6ff');text('剩余机会 '+(8-this.wrong)+' / 8',300,244,22,this.wrong>5?'#ffc1a2':'#a5eddd');for(let i=0;i<26;i++){const l=String.fromCharCode(65+i),x=60+(i%13)*54,y=310+Math.floor(i/13)*74;tile(x,y,47,61,l,this.guesses.has(l)?'#27374b':'#2e5679');}}
+  draw(){backdrop('解码单词','线索：'+this.clue);const letters=[...this.answer].map(l=>this.guesses.has(l)?l:'_');T(letters.join(' '),400,179,this.answer.length>8?34:43,'#f3f6ff');text('剩余机会 '+(8-this.wrong)+' / 8',300,244,22,this.wrong>5?'#ffc1a2':'#a5eddd');for(let i=0;i<26;i++){const l=String.fromCharCode(65+i),x=60+(i%13)*54,y=310+Math.floor(i/13)*74;tile(x,y,47,61,l,this.guesses.has(l)?'#27374b':'#2e5679');}}
  }),
  minesweeper:()=>({
   config:{beginner:{rows:9,cols:9,mines:10,label:'初级 9×9 · 10 雷'},intermediate:{rows:12,cols:12,mines:24,label:'中级 12×12 · 24 雷'},expert:{rows:16,cols:16,mines:40,label:'高级 16×16 · 40 雷'}},
@@ -104,12 +103,12 @@ window.ORBIT_CORTEX=api=>{
  }),
  puzzle:sliding(3),'sliding-puzzle':sliding(4),
  'spot-difference':()=>({
-  init(){this.stage=0;this.total=0;this.generate();},
-  generate(){this.found=new Set();this.objects=Array.from({length:20},(_,i)=>({type:i%5,x:25+(i%5)*61+rand(-10,10),y:23+Math.floor(i/5)*86+rand(-12,12),r:10+((i*3)%9),c:['#83e8dc','#fdcb8b','#a9b2fc','#f6a6c4','#9bdcf1'][i%5]}));this.diffs=shuffle(Array.from({length:20},(_,i)=>i)).slice(0,5);level('SCENE '+(this.stage+1)+'/3');notify('左右两幅画有 5 处不同，点击物体附近即可标记。');},
-  click(x,y){const side=x>400?1:0,sx=side?412:24,sy=113;let localX=x-sx,localY=y-sy;if(!hit(x,y,sx,sy,364,305))return;let best=-1,dist=999;for(const i of this.diffs){const o=this.objects[i],d=Math.hypot(localX-o.x,localY-o.y);if(d<dist){best=i;dist=d;}}if(dist>26||this.found.has(best)){notify('继续寻找不同的细节');return;}this.found.add(best);this.total+=110;points(this.total);tone(790);if(this.found.size===5){if(this.stage===2){finish('三幅星图全部勘误！');return;}this.stage++;this.generate();}},
+  init(){const pack=window.ORBIT_CONTENT&&window.ORBIT_CONTENT['spot-difference'];const cfg=pack&&pack.modes[this.mode]||null;const all=pack?pack.scenes:[];this.scenes=cfg?all.slice(cfg.from,cfg.to):all;this.stage=0;this.total=0;this.load();},
+  load(){const s=this.scenes[this.stage]||{name:'星图',bg:'#223d64',objects:[],diffs:[]};this.sceneData=s;this.objects=s.objects;this.diffs=s.diffs;this.found=new Set();level('SCENE '+(this.stage+1)+'/'+this.scenes.length);notify('左右两幅画有 5 处不同，点击物体附近即可标记。');},
+  click(x,y){const side=x>400?1:0,sx=side?412:24,sy=113;if(!hit(x,y,sx,sy,364,305))return;const localX=x-sx,localY=y-sy;let best=-1,dist=999;for(const i of this.diffs){const o=this.objects[i],d=Math.hypot(localX-o.x,localY-o.y);if(d<dist){best=i;dist=d;}}if(dist>26||this.found.has(best)){notify('继续寻找不同的细节');return;}this.found.add(best);this.total+=110;points(this.total);tone(790);if(this.found.size===5){if(this.stage===this.scenes.length-1){finish('全部 '+this.scenes.length+' 幅星图勘误！');return;}this.stage++;this.load();}},
   update(){},
-  scene(side){const sx=side?412:24,sy=113;R(sx,sy,364,305,'#223d64',13);for(let i=0;i<this.objects.length;i++){const o=this.objects[i],changed=side&&this.diffs.includes(i);const x=sx+o.x,y=sy+o.y;ctx.save();ctx.translate(x,y);ctx.rotate((o.type*.33)+(changed?.5:0));ctx.fillStyle=changed?'#f8ef84':o.c;ctx.strokeStyle='#e3faffaa';ctx.lineWidth=2;if(o.type===0){ctx.beginPath();ctx.arc(0,0,o.r,0,7);ctx.fill();}else if(o.type===1){ctx.fillRect(-o.r,-o.r,o.r*2,o.r*2);}else{ctx.beginPath();ctx.moveTo(0,-o.r);ctx.lineTo(o.r,o.r);ctx.lineTo(-o.r,o.r);ctx.closePath();ctx.fill();}ctx.restore();if(this.found.has(i)){ctx.strokeStyle='#7fffca';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,24,0,7);ctx.stroke();}}if(!side)text('ORIGINAL',sx+12,sy+286,13,'#e2f5ff');else text('ALTERED',sx+12,sy+286,13,'#e2f5ff');},
-  draw(){backdrop('星图找不同','已找到 '+this.found.size+' / 5 处 · 可点击左图或右图');this.scene(0);this.scene(1);text('颜色 · 旋转 · 形状，仔细比对',258,466,17,'#bbdeef');}
+  scene(side){const sx=side?412:24,sy=113;R(sx,sy,364,305,this.sceneData.bg||'#223d64',13);for(let i=0;i<this.objects.length;i++){const o=this.objects[i],changed=side&&this.diffs.includes(i);const x=sx+o.x,y=sy+o.y,r=o.r;ctx.save();ctx.translate(x,y);ctx.rotate((o.rot||0)+(changed?.5:0));ctx.fillStyle=changed?'#f8ef84':o.c;ctx.strokeStyle='#e3faffaa';ctx.lineWidth=2;if(o.t===0){ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();}else if(o.t===1){ctx.fillRect(-r,-r,r*2,r*2);}else if(o.t===2){ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r,r);ctx.lineTo(-r,r);ctx.closePath();ctx.fill();}else if(o.t===3){ctx.beginPath();for(let k=0;k<8;k++){const ang=k*Math.PI/4,rad=k%2?r*.48:r;if(k)ctx.lineTo(Math.cos(ang)*rad,Math.sin(ang)*rad);else ctx.moveTo(Math.cos(ang)*rad,Math.sin(ang)*rad);}ctx.closePath();ctx.fill();}else{ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.lineWidth=Math.max(3,r*.32);ctx.strokeStyle=changed?'#f8ef84':o.c;ctx.stroke();}ctx.restore();if(this.found.has(i)){ctx.strokeStyle='#7fffca';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,24,0,7);ctx.stroke();}}if(!side)text('ORIGINAL',sx+12,sy+286,13,'#e2f5ff');else text('ALTERED',sx+12,sy+286,13,'#e2f5ff');},
+  draw(){backdrop('星图找不同','已找到 '+this.found.size+' / 5 处 · '+(this.sceneData.name||'')+' · 可点击左图或右图');this.scene(0);this.scene(1);text('颜色 · 旋转 · 形状，仔细比对',258,466,17,'#bbdeef');}
  }),
  sudoku:()=>({
   solutionCount(original){

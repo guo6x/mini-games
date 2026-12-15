@@ -13,7 +13,7 @@ window.ORBIT_KINETIC_META={
  'space-shooter':{name:'深空弹幕',sub:'自由飞行 · 追踪敌机 · 生存挑战',instruction:'方向键或 WASD 自由移动，空格发射或等待自动射击。躲开穿梭的弹幕，获得连击。',hint:'在弹幕之间的小空档移动，不要只关注自己的子弹。',accent:'#8dd9ff'},
  tetris:{name:'方块轨道',sub:'七种标准方块 · 旋转下落 · 连续消行',instruction:'←→移动，↑ / W旋转，↓加速，空格直接落到底部。完整横行即会消除。',hint:'留出空竖井供长条方块使用，避免顶部堆积。',accent:'#9cbbfa'},
  'time-guardian':{name:'时空守卫',sub:'生存波次 · 时间缓滞 · 能量冲刺',instruction:'WASD/方向键移动，在自动射击中求生。空格发动持续两秒的时缓，能量会缓慢恢复。',hint:'敌人越多，越要合理利用空间和减速能力。',accent:'#b3a2ff'},
- 'typing-game':{name:'宇航打字挑战',sub:'键入星际词汇 · 正确率 · 连击',instruction:'在下方输入框准确输入屏幕显示的英文单词，回车提交；连续答对会提高连击和难度。',hint:'先确保拼写正确，再追求速度。',accent:'#8ceadb'}
+ 'typing-game':{name:'宇航打字挑战',sub:'210 个星际词汇 · 三档难度 · 60 秒',instruction:'在下方输入框准确输入屏幕显示的英文单词，回车提交；连续答对会提高连击。开局面板可选择短词、中词或长词三档词库。',hint:'先确保拼写正确，再追求速度。',accent:'#8ceadb'}
 };
 window.ORBIT_KINETIC=api=>{
  const C=window.ORBIT_CLASSICS;
@@ -141,13 +141,12 @@ window.ORBIT_KINETIC=api=>{
   draw(){bg('时空守卫','生存 '+this.time.toFixed(1)+' / 90 秒 · 击杀 '+this.kills+' 次');stage();const p=this.p;for(const e of this.enemies)circ(e.x,e.y,13,'#fa9cb4');for(const b of this.shots)circ(b.x,b.y,5,'#b8f5ff');ctx.globalAlpha=p.inv>0&&Math.floor(p.inv*14)%2?.4:1;circ(p.x,p.y,17,'#bcafff');ctx.globalAlpha=1;R(113,444,300,11,'#26324f',5);R(113,444,p.energy*3,11,'#89dbec',5);text('LIFE '+p.hp+'  · ENERGY '+Math.ceil(p.energy),114,473,16,'#c4e7fa');button(this.slow>0?'缓滞生效':'SPACE 时缓',593,433,160,40,'#3c5083');}
  }),
  'typing-game':()=>({
-  pool:['rocket','orbital','galaxy','engine','thrust','vector','mission','planet','physics','cosmos','module','future','launch','velocity','gravity','control','science','astronaut','reentry','telemetry'],
-  init(){window.__orbitTypingEngine=this;this.time=60;this.score=0;this.combo=0;this.correct=0;this.round=0;this.word=this.pool[0];this.next();if(!document.getElementById('kineticTyping')){const input=document.createElement('input');input.id='kineticTyping';input.placeholder='输入单词，然后按 Enter';input.autocomplete='off';input.spellcheck=false;input.autocapitalize='off';input.setAttribute('aria-label','输入目标英文单词');input.style.cssText='display:block;box-sizing:border-box;margin:14px auto;padding:13px 18px;width:min(95%,450px);border-radius:14px;border:1px solid #8ac8ed;background:#1d3452;color:#f5fbff;font-size:18px;text-align:center;';document.querySelector('.game-actions').append(input);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();window.__orbitTypingEngine?.answer(input.value);input.value='';}});}}, 
-  next(){this.round++;this.word=this.pool[Math.floor(rand(0,this.pool.length))];level('WORD '+this.round);},
+  init(){const pack=window.ORBIT_CONTENT&&window.ORBIT_CONTENT.typing;const cfg=pack&&pack.modes[this.mode]||null;this.pool=cfg?cfg.words:['rocket','orbit'];this.time=cfg?cfg.seconds:60;this.score=0;this.combo=0;this.correct=0;this.round=0;this.word='';this.next();window.__orbitTypingEngine=this;if(!document.getElementById('kineticTyping')){const input=document.createElement('input');input.id='kineticTyping';input.placeholder='输入单词，然后按 Enter';input.autocomplete='off';input.spellcheck=false;input.autocapitalize='off';input.setAttribute('aria-label','输入目标英文单词');input.style.cssText='display:block;box-sizing:border-box;margin:14px auto;padding:13px 18px;width:min(95%,450px);border-radius:14px;border:1px solid #8ac8ed;background:#1d3452;color:#f5fbff;font-size:18px;text-align:center;';document.querySelector('.game-actions').append(input);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();window.__orbitTypingEngine?.answer(input.value);input.value='';}});}}, 
+  next(){let w=this.pool[Math.floor(rand(0,this.pool.length))];if(this.pool.length>1)while(w===this.word)w=this.pool[Math.floor(rand(0,this.pool.length))];this.word=w;this.round++;level(String(this.mode||'normal').toUpperCase()+' · WORD '+this.round);},
   answer(w){if(this.time<=0)return;if(w.trim().toLowerCase()===this.word){this.correct++;this.combo++;this.score+=100+this.combo*15;points(this.score);tone(780);notify('拼写正确，继续连击！');}else{this.combo=0;this.time=Math.max(0,this.time-3);notify('拼写不符，-3 秒');tone(160);}this.next();},
   click(x,y){if(hit(x,y,253,356,294,66))document.getElementById('kineticTyping')?.focus();},
   update(dt){this.time-=dt;if(this.time<=0)finish('打字挑战完成 · 正确 '+this.correct+' 个');},
-  draw(){bg('宇航打字挑战','输入下方单词，Enter 提交 · 剩余 '+Math.ceil(Math.max(0,this.time))+' 秒');T(this.word.toUpperCase(),400,218,49,'#9df2da');button('点此聚焦输入框',253,356,294,66,'#2a5271');text('正确 '+this.correct+'   连击 '+this.combo,280,468,17,'#bce4f4');}
+  draw(){bg('宇航打字挑战','输入下方单词，Enter 提交 · 剩余 '+Math.ceil(Math.max(0,this.time))+' 秒');T(this.word.toUpperCase(),400,218,this.word.length>10?38:49,'#9df2da');button('点此聚焦输入框',253,356,294,66,'#2a5271');text('正确 '+this.correct+'   连击 '+this.combo,280,468,17,'#bce4f4');}
  })
  };
 };

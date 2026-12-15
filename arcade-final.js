@@ -4,7 +4,7 @@
 window.ORBIT_FINAL_META={
  mahjong:{name:'霓虹麻将消消乐',sub:'成对配牌 · 开放边缘 · 48 张牌挑战',instruction:'只能选择左右至少一侧畅通的牌，点击两张图案一致的开放牌即可消除。用最少操作清空 48 张牌。',hint:'从最外侧开路，优先找同一行的对称牌。',accent:'#adf3d6'},
  'sudoku-killer':{name:'杀手数独入门',sub:'4×4 数独 · 双格加法 · 三重挑战',instruction:'行、列及2×2宫都必须填1–4且不能重复。虚线笼区域显示两格之和，使用下方数字填写选中格子。',hint:'先观察已给数字与每个笼子的数字和。',accent:'#b2c8ff'},
- 'dress-up':{name:'未来造型实验室',sub:'四大潮流主题 · 调配服饰 · 舞台评审',instruction:'依照每轮的造型主题选择发型、上衣、下装和饰品，再点击“走上舞台”获得评分。每轮达到 75 分进入下一主题。',hint:'注意主题描述：霓虹、森林、云端和宇宙各有偏好的搭配。',accent:'#ffc2e4'},
+ 'dress-up':{name:'未来造型实验室',sub:'8 个潮流主题 · 三档挑战 · 舞台评分',instruction:'依照每轮的造型主题选择发型、上衣、下装和饰品，再点击“走上舞台”获得评分。达到本轮分数线进入下一主题；可选择 4 / 6 / 8 个主题的档位。',hint:'注意主题描述：霓虹、森林、云端和宇宙各有偏好的搭配。',accent:'#ffc2e4'},
  pinball:{name:'霓虹弹珠竞技',sub:'反弹撞击 · 触发机关 · 三球冲高分',instruction:'方向键左右击打下方两侧拨杆，也可点击弹珠台左下/右下区域。击中霓虹机关得分，避免球落出底部。',hint:'盯紧球接近下方时再拨杆，击中彩色机关得分更快。',accent:'#95aaff'}
 };
 window.ORBIT_FINAL=api=>{
@@ -30,16 +30,10 @@ window.ORBIT_FINAL=api=>{
   draw(){fill(0,0,800,500,'#15192e');fill(205,56,336,332,'#24324f',18);for(let y=0;y<4;y++)for(let x=0;x<4;x++){const i=y*4+x,px=217+x*78,py=68+y*78;fill(px+2,py+2,74,74,this.selected===i?'#526f92':this.given.has(i)?'#334861':'#253552',9);const cage=this.cages.find(g=>g.indices.includes(i));if(cage&&cage.indices[0]===i)text(String(cage.sum)+'+',px+8,py+11,12,'#edce96');if(this.board[i])text(String(this.board[i]),px+38,py+42,30,this.given.has(i)?'#fcdbac':'#ddf6ff','center');}ctx.lineWidth=3;ctx.strokeStyle='#b5cbea';for(let t=0;t<3;t++){const p=217+t*156;ctx.beginPath();ctx.moveTo(p,68);ctx.lineTo(p,380);ctx.stroke();const py=68+t*156;ctx.beginPath();ctx.moveTo(217,py);ctx.lineTo(529,py);ctx.stroke();}ctx.lineWidth=1;text('4×4 KILLER',28,42,21,'#c5d8ff');text('错误 '+this.failures+' / 5',28,82,17,'#e8b3c0');text('每个笼子两格',576,106,17,'#c1d6ef');text('小字是数字和',576,134,15,'#91b4db');for(let i=0;i<4;i++){const x=217+i*82;fill(x,410,74,67,'#3c5275',11);text(String(i+1),x+37,443,30,'#fff','center');}text('先选择格子，再输入数字',35,451,15,'#b2c9e8');}
  }),
  'dress-up':()=>({
-  themes:[
-   {name:'霓虹派对',subtitle:'高亮发色 · 金属服装 · 霓虹鞋',win:[1,2,1,0]},
-   {name:'森林漫游',subtitle:'自然松弛 · 草木气息 · 轻便鞋',win:[2,0,2,1]},
-   {name:'云端旅行',subtitle:'干净清爽 · 轻柔层次 · 白蓝色',win:[0,1,3,2]},
-   {name:'宇宙舞台',subtitle:'大胆撞色 · 星光金属 · 未来感',win:[3,3,0,3]}
-  ],
   names:['发型','上衣','下装','饰品'],
-  init(){this.stage=0;this.total=0;this.tries=0;this.style=[0,0,0,0];this.message='按主题挑选四件单品';this.ratings=[];},
+  init(){const pack=window.ORBIT_CONTENT&&window.ORBIT_CONTENT['dress-up'];const cfg=pack&&pack.modes[this.mode]||null;this.themes=pack?pack.themes.slice(0,cfg?cfg.count:pack.themes.length):[];this.pass=cfg?cfg.pass:75;this.stage=0;this.total=0;this.tries=0;this.style=[0,0,0,0];this.message='按主题挑选四件单品';this.ratings=[];level('STYLE 1/'+Math.max(1,this.themes.length));},
   click(x,y){const row=Math.floor((y-107)/72);if(x>=35&&x<318&&row>=0&&row<4){const n=Math.floor((x-35)/67);if(n>=0&&n<4){this.style[row]=n;tone(420);return;}}if(y>=422&&x>=320&&x<612)this.submit();},
-  submit(){const th=this.themes[this.stage],matches=this.style.filter((n,i)=>n===th.win[i]).length;const score=matches*25;this.tries++;this.message='本轮造型评分：'+score+' 分';notify(this.message);tone(score>=75?900:240);if(score>=75){this.total+=score;points(this.total);this.stage++;this.tries=0;this.style=[0,0,0,0];if(this.stage===4){finish('潮流四连冠，未来造型师！');return;}level('STYLE '+(this.stage+1)+'/4');}else if(this.tries>=4){this.tries=0;this.message='本轮尚未达标，请重新挑选主题单品';}},
+  submit(){const th=this.themes[this.stage];if(!th)return;const matches=this.style.filter((n,i)=>n===th.win[i]).length;const score=matches*25;this.tries++;this.message='本轮造型评分：'+score+' 分';notify(this.message);tone(score>=this.pass?900:240);if(score>=this.pass){this.total+=score;points(this.total);this.stage++;this.tries=0;this.style=[0,0,0,0];if(this.stage===this.themes.length){finish('全部 '+this.themes.length+' 个主题达标，未来造型师！');return;}level('STYLE '+(this.stage+1)+'/'+this.themes.length);}else if(this.tries>=4){this.tries=0;this.message='本轮尚未达标，请重新挑选主题单品';}},
   update(){},
   draw(){fill(0,0,800,500,'#211a35');const theme=this.themes[this.stage];if(!theme)return;ctx.shadowColor='#8e66c8';ctx.shadowBlur=35;ctx.beginPath();ctx.ellipse(513,246,171,203,0,0,Math.PI*2);ctx.fillStyle='#54416a';ctx.fill();ctx.shadowBlur=0;fill(37,32,710,51,'#372b56',17);text(theme.name,57,57,24,'#f9edff');text(theme.subtitle,352,58,15,'#ebc7fb');const colors=['#b8defa','#ff91c6','#97cbaa','#c2a0fe'],jacket=['#8ac7b3','#b0cce9','#eb92c5','#9e8bee'],pants=['#b3accd','#99d4ed','#9fcdad','#654e9b'],acc=['#f4d48f','#83efc4','#b3d7ff','#eeb2ff'];for(let row=0;row<4;row++){const y=107+row*72;text(this.names[row],38,y-7,14,'#dbc6f5');for(let i=0;i<4;i++){const x=35+i*67;fill(x,y+8,59,44,i===this.style[row]?'#706095':'#352b52',11);ctx.shadowColor=[colors,jacket,pants,acc][row][i];ctx.shadowBlur=9;fill(x+15,y+15,29,29,[colors,jacket,pants,acc][row][i],8);ctx.shadowBlur=0;}}
  ctx.fillStyle='#e9bbab';ctx.beginPath();ctx.ellipse(513,152,35,44,0,0,Math.PI*2);ctx.fill();const hair=colors[this.style[0]];ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(513,129,47,30,0,Math.PI,Math.PI*2);ctx.fill();fill(466,139,12,this.style[0]%2?45:23,hair,5);fill(548,139,12,this.style[0]%2?45:23,hair,5);fill(496,147,7,5,'#302b47',4);fill(526,147,7,5,'#302b47',4);

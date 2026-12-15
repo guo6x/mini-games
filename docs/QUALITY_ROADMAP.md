@@ -9,7 +9,7 @@
 - **优先体验候选（5）**：2048、snake、minesweeper、tetris、space-shooter。这些同时具备 2 种模式（或 3 个手工关卡）、明确的失败状态与核心规则测试，值得下一轮集中优化；仍不等于商业精品。
 - **基础可玩（35）**：可进入主游戏库，规则可跑通，但模式数量、失败反馈或自动化覆盖还不足以作为候选。
 - **公开实验室（19）**：暂不参与随机推荐和精选展示；允许试玩、报告问题和再次晋级。实验不是“代码损坏”的同义词。
-- **本轮降级（5）**：match3、racing、reversi、sokoban、tower-defense 从候选改为 standard。共同原因是未同时满足“2 模式或 3 关 + 明确失败态 + 核心规则测试”：match3、racing 只有单局单模式，reversi、tower-defense 缺少规则测试，sokoban 无失败态且没有可自动验证的规则内核。补齐上述三项后可重新提交候选。
+- **本轮降级（5）**：match3、racing、reversi、sokoban、tower-defense 从候选改为 standard。共同原因是未同时满足“2 模式或 3 关 + 明确失败态 + 核心规则测试”：match3、racing 只有单局单模式，reversi、tower-defense 缺少规则测试，sokoban 无失败态且没有可自动验证的规则内核。补齐上述三项后可重新提交候选。P1 已把 sokoban 扩至 20 关并加入 BFS 可解性断言，但仍无失败态，暂不重新晋级。
 
 ## 二、优先整改的 17 款
 
@@ -98,3 +98,34 @@
 - **触控诚实化（P0-3）**：`.touch-panel` 改为按引擎实际 key/click 能力生成，tap-only 页面不再出现方向键或“动作”假按钮；动作标签按玩法写成插旗、撤销、提示、直落、暂存、冲刺等。所有可见触控键 ≥44×44，并在 browser-smoke 中逐个断言会触发引擎输入。
 - **四款旗舰（P0-5）**：2048 增加 4×4/5×5 目标模式；snake 增加经典/障碍星带、速度曲线与每日种子；minesweeper 增加 3 难度、计时、chord；tetris 增加马拉松/40 行冲刺、等级提速、NEXT 预览与 C 暂存。四款都支持分模式最佳记录、失败/胜利复盘与再来一局，并由 `orbit-classics-core.js` 的纯规则单测 + Playwright 胜负路径覆盖。
 - **验证口径**：`node --test tests/*.test.cjs` 74 项通过；`browser-smoke` 覆盖桌面、390×844 竖屏、844×390 横屏三套视口；另跑 flagship-modes、legacy-audit、routes、vector、hyperfold 浏览器回归。仍未做真机性能与 5 人以上真人试玩，不能据此宣称精品。
+
+### 2026-12 P1 批次：内容包扩容与测试闸门
+
+**内容包（独立 `content/*.js`，零依赖、无构建，页面在共用壳之前加载，数量断言见 `tests/content-packs.test.cjs`）**
+
+| 游戏 | 内容规模 | 三档设计 | 单局不可穷尽 |
+| --- | --- | --- | --- |
+| typing-game | 210 个英文词 | 短词 / 中词 / 长词 | 60 秒随机抽词 |
+| quiz | 108 道题 | 常识 / 进阶 / 专家 | 每局随机 12 题 |
+| geography | 40 座城市 | 8 / 12 / 16 城 | 单局最多 16 城 |
+| hangman | 60 个英文词 | 3–6 / 7–9 / 10–12 字母 | 每局 5 词 |
+| word-chain | 5 条成语链 ×12 句 + 60 个干扰项 | 6 / 9 / 11 链 | 单局最多 11 链 |
+| cooking | 20 道菜谱 + 12 种食材 | 6 / 8 / 10 单 | 单局最多 10 道 |
+| dress-up | 8 个主题 | 4 / 6 / 8 主题 | 单局最多 8 个 |
+| nonogram | 20 幅（10 幅 7×7 + 10 幅 10×10） | 7×7 / 10×10 / 混合 | 单局 3–4 幅 |
+| sokoban | 20 关 | 初级 7 / 进阶 7 / 大师 6 | 单档最多 7 关 |
+| crossword | 10 题（9 幅 4×4 + 1 幅 5×5） | 初级 4 / 进阶 3 / 专家 3 | 单档最多 4 题 |
+| word-search | 3 主题 ×16 词 = 48 词 | 11×11 / 12×12 / 13×13 | 单局 9–11 词 |
+| tangram | 12 幅目标 | 4 / 4 / 4 幅 | 单档 4 幅 |
+| spot-difference | 6 幅手工星景（目标 12，见风险） | 2 / 2 / 2 幅 | 单档 2 幅 |
+
+- **内容结构**：quiz 每题含 4 个选项、正确索引与一句解释；geography 城市带大洲提示与经纬度；word-chain 干扰项按同首字 / 同音 / 形近生成且不会误伤正确首字；sokoban 20 关全部通过 BFS 可解性断言；nonogram 每幅图案的行列提示由解直接推导；crossword 每道都是行列皆为单词的 word square；tangram 每幅 7 个槽位与旋转角度完整声明；spot-difference 每幅 5 处差异均为手工指定对象。
+- **页面与目录**：13 个入口的 `sub` / `instruction` 文案、`games-data.js` 的 `levels` / `levelCount` / `modeCount` / `sessionLength` / `description` / `qualityNote` 已同步；分级仍为 candidate 5 / standard 35 / lab 19，本轮不凭内容量晋级。
+- **测试闸门**：`tests/content-packs.test.cjs` 对 13 个内容包做数量、唯一性、坐标/答案合法性、可解性与三档断言；`tests/rules-audit.cjs` 对全部 57 个 2D 入口逐一执行真实规则断言（candidate 另含成功与失败路径），移动端断言沿用 `browser-smoke` 的 390×844 / 844×390 双视口循环；`tests/coverage-gate.test.cjs` 静态校验两处清单都不漏入口。新增入口必须在同一提交补规则测试并进入 CI。
+- **已知风险与未完成项**：
+  - spot-difference 本轮完成 6 幅手工关卡（原目标 12 幅），已达到“单局无法穷尽 + 三档”，但内容量仍少于目标；扩到 12 幅不需要改引擎，只需补 `content/spot-difference.js` 与数量断言。
+  - crossword 的 10 题中仅 1 幅 5×5，其余为 4×4 word square；难度档主要按题库分组而非尺寸递进。
+  - word-search 与 crossword 的“主题/难度”是词库分组，不是自适应难度。
+  - 规则测试通过引擎内部状态驱动，能证明规则与胜负路径成立，但不等于真人手感、可读性或平衡性验证。
+  - 仓库仍无后端、账号、联机、在线排行榜与真实音频；`sounds/*.mp3` 仍是占位文件。
+

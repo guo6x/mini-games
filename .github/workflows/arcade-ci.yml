@@ -17,6 +17,11 @@ jobs:
           node --check arcade-kinetic.js
           node --check arcade-strategy.js
           node --check arcade-completion.js
+          node --check arcade-final.js
+          node --check arcade-more.js
+          node --check arcade-extra.js
+          for f in content/*.js; do node --check "$f"; done
+          node --test tests/content-packs.test.cjs
           node --check orbit-classics-core.js
           node --test tests/orbit-classics.test.cjs
           node --check orbit-nebula-core.js
@@ -47,6 +52,7 @@ jobs:
           python3 -m http.server 4173 > /tmp/arcade-server.log 2>&1 &
           sleep 2
           node tests/browser-smoke.cjs
+          node tests/rules-audit.cjs
           node tests/legacy-audit.cjs
           node tests/flagship-modes.cjs
           node tests/vector-playthrough.cjs

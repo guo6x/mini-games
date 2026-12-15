@@ -2,11 +2,11 @@
 (()=>{'use strict';
 window.ORBIT_STRATEGY_META={
  checkers:{name:'星盘跳棋',sub:'国际跳棋式棋盘 · 强制吃子 · 对战电脑',instruction:'你执红棋，点击棋子和目标位置。斜向前移动、跨越敌方棋子吃子；吃子可连跳，抵达底线升王。',hint:'有吃子机会时必须优先吃子，王可以双向移动。',accent:'#ffbdad'},
- cooking:{name:'星际料理实验室',sub:'选择食材 · 组合菜谱 · 限时交付',instruction:'阅读订单后选出三种所需食材，按“制作”提交。正确制作加分，不符合配方扣时间。',hint:'订单中显示全部三个食材，先选齐再制作。',accent:'#ffca97'},
+ cooking:{name:'星际料理实验室',sub:'20 道菜谱 · 三档订单量 · 限时交付',instruction:'阅读订单后从食材库选出三种所需食材，按“制作”提交。每局从 20 道菜谱中随机抽取订单；正确制作加分，不符合配方扣时间。',hint:'订单中显示全部三个食材，先选齐再制作。',accent:'#ffca97'},
  farm:{name:'空间农场经营',sub:'种植浇水 · 收获出售 · 资源循环',instruction:'选择工具，再点击土地：种植需要种子，浇水使作物成熟，成熟后用收获工具采集，再出售换取资金。',hint:'先种满一排，再批量浇水与收获。达到 550 资金通关。',accent:'#a6f5b9'},
  gomoku:{name:'五子星阵',sub:'15×15 · 单人对弈智能对手 · 连五获胜',instruction:'你执青色棋子，点击棋盘交点落子，连成五子即获胜；电脑会阻挡即将成型的棋线。',hint:'用开放三连与双向进攻形成难以阻挡的威胁。',accent:'#96e9e5'},
  'tic-tac-toe':{name:'三连星棋',sub:'九宫棋盘 · 三种难度 · 连续对局',instruction:'你执 X，点击空格落子。电脑会尝试占领三子直线；按空格切换普通/专家难度。',hint:'先占据中心或角落，再制造双线威胁。',accent:'#b6b1ff'},
- 'word-chain':{name:'成语星链',sub:'真实首尾接龙 · 12 轮挑战 · 三选一',instruction:'选出与当前成语最后一个字相接的四字成语；不能重复使用已选词。错选会扣除生命。',hint:'检查上一个成语的最后一个字，以及新成语的第一个字。',accent:'#f3d099'}
+ 'word-chain':{name:'成语星链',sub:'5 条成语链 · 三档长度 · 干扰项同音/形近',instruction:'选出与当前成语最后一个字相接的四字成语；不能重复使用已选词。干扰项会故意使用同音字、形近字或同首字，错选会扣除生命。',hint:'检查上一个成语的最后一个字，以及新成语的第一个字。',accent:'#f3d099'}
 };
 window.ORBIT_STRATEGY=api=>{
  const {ctx,fill,text,points,level,finish,notify,tone,clamp,rand}=api;
@@ -28,13 +28,11 @@ window.ORBIT_STRATEGY=api=>{
   draw(){bg('星盘跳棋','你执红棋 · 强制吃子 · 剩余红 '+this.b.flat().filter(p=>p?.c==='r').length+' / 黑 '+this.b.flat().filter(p=>p?.c==='b').length);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const xx=190+x*52,yy=62+y*52,sel=this.sel?.x===x&&this.sel?.y===y,hint=this.moves.some(m=>m.tx===x&&m.ty===y);R(xx,yy,52,52,sel?'#7d8e63':(x+y)%2?'#3a5373':'#b7c9d6',1);if(hint)circ(xx+26,yy+26,8,'#9bffe0');const p=this.b[y][x];if(p){circ(xx+26,yy+26,19,p.c==='r'?'#f28c8c':'#233a60');circ(xx+26,yy+26,12,p.c==='r'?'#e55d65':'#121f33');if(p.k)T('♛',xx+26,yy+26,20,'#fff0bf');}}text('点击棋子，再点发光位置',290,485,16,'#bde8ed');}
  }),
  cooking:()=>({
-  foods:[['太空汉堡',['🥩','🥬','🍞']],['银河披萨',['🧀','🍅','🍞']],['新星寿司',['🍚','🐟','🥒']],['星港沙拉',['🥬','🍅','🥒']],['星际蛋包饭',['🍚','🥚','🧀']],['船员热汤',['🥔','🥩','🥚']],['云端三明治',['🍞','🥚','🥬']]],
-  ingredients:['🥩','🥬','🍞','🧀','🍅','🍚','🐟','🥒','🥚','🥔'],
-  init(){this.stage=0;this.total=0;this.time=90;this.selected=[];this.combo=0;this.newOrder();notify('选择订单中的三种食材，再点击制作。');},
-  newOrder(){const [name,items]=this.foods[this.stage%this.foods.length];this.order={name,items};this.selected=[];level('ORDER '+(this.stage+1)+'/8');},
-  click(x,y){for(let i=0;i<this.ingredients.length;i++){const col=i%5,row=Math.floor(i/5),xx=99+col*124,yy=256+row*84;if(hit(x,y,xx,yy,108,72)){const item=this.ingredients[i],index=this.selected.indexOf(item);if(index>=0)this.selected.splice(index,1);else if(this.selected.length<3)this.selected.push(item);tone(450);return;}}if(hit(x,y,276,438,248,48)){if(this.selected.length!==3){notify('需要恰好选出三种食材');return;}const equal=this.selected.every(s=>this.order.items.includes(s));if(equal){this.combo++;this.total+=150+this.combo*25;points(this.total);tone(840);this.stage++;if(this.stage>=8){finish('八份订单全部成功交付！');return;}this.newOrder();notify('订单交付成功，连击 '+this.combo);}else{this.combo=0;this.time-=7;tone(160);notify('配方不匹配，-7 秒。检查订单食材。');}}},
+  init(){const pack=window.ORBIT_CONTENT&&window.ORBIT_CONTENT.cooking;const cfg=pack&&pack.modes[this.mode]||null;this.recipes=pack?pack.recipes:[];this.ingredients=pack?pack.ingredients:[];this.count=cfg?cfg.orders:8;this.time=cfg?cfg.seconds:90;this.stage=0;this.total=0;this.selected=[];this.combo=0;this.queue=[...this.recipes].sort(()=>Math.random()-.5).slice(0,this.count);this.newOrder();notify('选择订单中的三种食材，再点击制作。');},
+  newOrder(){const recipe=this.queue[this.stage];if(!recipe){finish('订单全部完成！');return;}this.order={name:recipe.name,items:recipe.items};this.selected=[];level('ORDER '+(this.stage+1)+'/'+this.count);},
+  click(x,y){for(let i=0;i<this.ingredients.length;i++){const col=i%6,row=Math.floor(i/6),xx=57+col*118,yy=246+row*82;if(hit(x,y,xx,yy,108,68)){const item=this.ingredients[i],index=this.selected.indexOf(item);if(index>=0)this.selected.splice(index,1);else if(this.selected.length<3)this.selected.push(item);tone(450);return;}}if(hit(x,y,250,420,300,50)){if(this.selected.length!==3){notify('需要恰好选出三种食材');return;}const equal=this.selected.every(s=>this.order.items.includes(s));if(equal){this.combo++;this.total+=150+this.combo*25;points(this.total);tone(840);this.stage++;if(this.stage>=this.count){finish(this.count+' 份订单全部成功交付！');return;}this.newOrder();notify('订单交付成功，连击 '+this.combo);}else{this.combo=0;this.time-=7;tone(160);notify('配方不匹配，-7 秒。检查订单食材。');}}},
   update(dt){this.time-=dt;if(this.time<=0)finish('餐厅打烊 · 完成 '+this.stage+' 份订单');},
-  draw(){bg('星际料理实验室','完成 '+this.stage+' / 8 份订单 · 剩余 '+Math.ceil(this.time)+' 秒');R(157,95,486,125,'#263d60',19);T(this.order.name,400,135,31,'#ffe2a8');T('配方：'+this.order.items.join(' + '),400,191,22,'#a9eac9');for(let i=0;i<this.ingredients.length;i++){const x=99+i%5*124,y=256+Math.floor(i/5)*84,item=this.ingredients[i];drawBtn(item,x,y,108,72,this.selected.includes(item)?'#3e796e':'#2c4a70');}drawBtn('制作 / 交付',276,438,248,48,'#3a7773');}
+  draw(){bg('星际料理实验室','完成 '+this.stage+' / '+this.count+' 份订单 · 剩余 '+Math.ceil(this.time)+' 秒');R(157,95,486,125,'#263d60',19);T(this.order.name,400,135,31,'#ffe2a8');T('配方：'+this.order.items.join(' + '),400,191,22,'#a9eac9');for(let i=0;i<this.ingredients.length;i++){const x=57+i%6*118,y=246+Math.floor(i/6)*82,item=this.ingredients[i];drawBtn(item,x,y,108,68,this.selected.includes(item)?'#3e796e':'#2c4a70');}drawBtn('制作 / 交付',250,420,300,50,'#3a7773');}
  }),
  farm:()=>({
   init(){this.plots=Array.from({length:24},()=>({state:0,age:0,water:false}));this.tool='seed';this.seeds=12;this.harvest=0;this.cash=100;this.time=0;this.total=0;this.actions=0;level('CASH 100 / 550');notify('工具：播种（种子）→ 浇水 → 收获 → 出售。');},
@@ -65,15 +63,15 @@ window.ORBIT_STRATEGY=api=>{
   draw(){bg('三连星棋','本次胜 '+this.wins+' · 负 '+this.losses+' · 平 '+this.draws+' · 空格切换 AI');for(let i=0;i<9;i++){const x=232+i%3*126,y=92+Math.floor(i/3)*126;R(x,y,117,117,'#253e61',13);if(this.b[i])T(this.b[i]===1?'X':'O',x+59,y+59,58,this.b[i]===1?'#9ef5d6':'#e6aed9');}text('目标：横向 / 纵向 / 斜向三连',270,474,17,'#b6daec');}
  }),
  'word-chain':()=>({
-  chain:['一心一意','意气风发','发奋图强','强人所难','难以置信','信口开河','河清海晏','晏然自若','若无其事','事半功倍','倍道而进','进退两难','难能可贵','贵人多忘','忘恩负义','义无反顾','顾名思义','义薄云天','天长地久','久别重逢','逢凶化吉','吉人天相'],
-  distract:['天南地北','四海为家','海阔天空','无与伦比','美轮美奂','风和日丽','开门见山','实事求是','风驰电掣','生龙活虎','万众一心','心花怒放','春暖花开','一帆风顺','前程似锦','山清水秀'],
-  init(){this.round=0;this.total=0;this.lives=3;this.used=new Set([this.chain[0]]);this.options=[];this.build();notify('选择下一句：首字必须等于上一句末字。');},
-  build(){this.current=this.chain[this.round];const correct=this.chain[this.round+1];const wrong=shuffle(this.distract.filter(s=>s[0]!==this.current.at(-1))).slice(0,2);this.options=shuffle([correct,...wrong]);level('LINK '+(this.round+1)+'/12');},
-  answer(i){const s=this.options[i];if(s===this.chain[this.round+1]){this.round++;this.used.add(s);this.total+=120+this.round*10;points(this.total);tone(720);notify('连接成功！正确字为「'+s[0]+'」');if(this.round>=12){finish('12 轮成语星链全部完成！');return;}this.build();}else{this.lives--;tone(160);notify('首字错误：应以「'+this.current.at(-1)+'」开头。');if(this.lives<=0)finish('星链中断 · 已完成 '+this.round+' 轮');}},
+  init(){const pack=window.ORBIT_CONTENT&&window.ORBIT_CONTENT['word-chain'];const cfg=pack&&pack.modes[this.mode]||null;this.pack=pack;this.rounds=cfg?cfg.rounds:9;const chains=pack?pack.chains:[[]];this.chain=chains[Math.floor(rand(0,chains.length))]||[];this.round=0;this.total=0;this.lives=3;this.used=new Set([this.chain[0]]);this.current=this.chain[0];this.options=[];this.types=[];this.build();notify('选择下一句：首字必须等于上一句末字。');},
+  build(){this.current=this.chain[this.round];const correct=this.chain[this.round+1];if(!correct){finish('成语星链全部完成！');return;}const required=this.current.at(-1);const wrongs=this.pickWrong(this.current,required);this.options=shuffle([correct,...wrongs]);this.types=this.options.map(s=>this.relation(s,this.current,required));level('LINK '+(this.round+1)+'/'+this.rounds);},
+  relation(s,current,required){if(s[0]===required)return 'correct';const pack=this.pack||{},h=pack.homophones||{},l=pack.lookalikes||{};if((h[required]||'').includes(s[0]))return 'homophone';if((l[required]||'').includes(s[0]))return 'lookalike';if(s[0]===current[0])return 'first';return 'other';},
+  pickWrong(current,required){const pack=this.pack||{},h=pack.homophones||{},l=pack.lookalikes||{};const pool=(pack.distractors||[]).filter(s=>s[0]!==required&&s!==current);const groups={first:pool.filter(s=>s[0]===current[0]),homophone:pool.filter(s=>(h[required]||'').includes(s[0])),lookalike:pool.filter(s=>(l[required]||'').includes(s[0]))};const picked=[];for(const k of shuffle(['first','homophone','lookalike'])){if(picked.length>=2)break;const list=groups[k].filter(s=>!picked.includes(s));if(list.length)picked.push(list[Math.floor(rand(0,list.length))]);}while(picked.length<2){const list=pool.filter(s=>!picked.includes(s));if(!list.length)break;picked.push(list[Math.floor(rand(0,list.length))]);}return picked;},
+  answer(i){const s=this.options[i];if(s===this.chain[this.round+1]){this.round++;this.used.add(s);this.total+=120+this.round*10;points(this.total);tone(720);notify('连接成功！正确字为「'+s[0]+'」');if(this.round>=this.rounds){finish(this.rounds+' 轮成语星链全部完成！');return;}this.build();}else{this.lives--;this.used.add(s);tone(160);notify('首字错误：应以「'+this.chain[this.round+1][0]+'」开头。');if(this.lives<=0)finish('星链中断 · 已完成 '+this.round+' 轮');}},
   click(x,y){for(let i=0;i<3;i++)if(hit(x,y,190,252+i*68,420,57))this.answer(i);},
   key(k){if(/^Digit[1-3]$/.test(k))this.answer(+k.slice(-1)-1);},
   update(){},
-  draw(){bg('成语星链','已连 '+this.round+' / 12 · 生命 '+this.lives+' · 不接受重复接龙');R(168,98,464,126,'#294464',20);T(this.current,400,151,43,'#fce7aa');T('用「'+this.current.at(-1)+'」接下一句',400,210,17,'#a1e6db');for(let i=0;i<3;i++)drawBtn((i+1)+' · '+this.options[i],190,252+i*68,420,57,'#2d5071');}
+  draw(){bg('成语星链','已连 '+this.round+' / '+this.rounds+' · 生命 '+this.lives+' · 不接受重复接龙');R(168,98,464,126,'#294464',20);T(this.current,400,151,43,'#fce7aa');T('用「'+this.current.at(-1)+'」接下一句',400,210,17,'#a1e6db');for(let i=0;i<3;i++)drawBtn((i+1)+' · '+this.options[i],190,252+i*68,420,57,'#2d5071');}
  })
  };
 };

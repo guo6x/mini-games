@@ -10,9 +10,9 @@ const map={
  match3:{name:'宝石三消',sub:'交换相邻宝石 · 连锁反应 · 60 秒限时',instruction:'点击两颗相邻的宝石交换位置，至少连成三个相同颜色才能消除。连锁消除有额外分数。',hint:'寻找可以同时造成两处消除的交换。',accent:'#ffb0e4'},
  'maze-runner':{name:'迷宫突围',sub:'随机生成 · 三重关卡 · 时间挑战',instruction:'方向键或 WASD 控制角色穿过迷宫，抵达右下角出口。每一关都会重新生成迷宫。',hint:'走过的路会留下蓝色痕迹，尽量减少回头。',accent:'#82dfff'},
  reversi:{name:'黑白棋对战',sub:'经典翻转棋 · 单人挑战电脑',instruction:'你执黑棋。点击合法落点，夹住对方棋子并翻转；电脑执白棋。双方均无合法走法时结算。',hint:'四个角价值最高，尽量控制角位。',accent:'#b7fbd3'},
- sokoban:{name:'星箱计划',sub:'推箱入位 · 三道谜题 · 支持撤销',instruction:'使用方向键/WASD 推动箱子到发光目标位置。按 Z 撤销上一步；箱子不能拉回来。',hint:'别把箱子推进无法离开的死角。',accent:'#f5d18b'},
+ sokoban:{name:'星箱计划',sub:'推箱入位 · 20 关 · 三档难度 · 支持撤销',instruction:'使用方向键/WASD 推动箱子到发光目标位置。按 Z 撤销上一步；箱子不能拉回来。开局可选择初级、进阶或大师档位。',hint:'别把箱子推进无法离开的死角。',accent:'#f5d18b'},
  'snake-ladder':{name:'蛇梯棋对决',sub:'掷骰前进 · 扶梯加速 · 巨蛇回退',instruction:'点击棋盘或按空格掷骰，你先手、电脑后手。抵达或超过第 100 格获胜。',hint:'梯子帮助跃进，蛇会送你退回去。',accent:'#83edbd'},
- nonogram:{name:'数织谜题',sub:'观察数字提示 · 填满方格 · 三幅像素画',instruction:'每行每列旁的数字代表连续填色块的长度。点击格子切换填色，让图案与数字提示完全匹配。',hint:'从提示最大的一行或一列开始推理。',accent:'#9ec4ff'},
+ nonogram:{name:'数织谜题',sub:'观察数字提示 · 20 幅像素画 · 7×7 / 10×10',instruction:'每行每列旁的数字代表连续填色块的长度。点击格子切换填色，让图案与数字提示完全匹配。开局可选择 7×7、10×10 或混合档位。',hint:'从提示最大的一行或一列开始推理。',accent:'#9ec4ff'},
  'math-game':{name:'极速心算',sub:'限时 75 秒 · 四选一 · 连对加成',instruction:'点击答案，或按数字键 1–4 作答。加减乘除混合，答对有连击奖励。',hint:'先确保正确，再追求速度与连续得分。',accent:'#ffcf87'}
 
 };
@@ -59,13 +59,14 @@ const BOARD_GAMES={
  minesweeper:{cols:16,rows:16,cellW:24,cellH:24},
  chess:{cols:8,rows:8,cellW:53,cellH:53},
  match3:{cols:8,rows:8,cellW:50,cellH:50},
- nonogram:{cols:7,rows:7,cellW:49,cellH:49},
+ nonogram:{cols:10,rows:10,cellW:37,cellH:37},
  checkers:{cols:8,rows:8,cellW:52,cellH:52},
- sokoban:{cols:9,rows:7,cellW:52,cellH:52},
+ sokoban:{cols:11,rows:7,cellW:48,cellH:48},
  mahjong:{cols:12,rows:4,cellW:56,cellH:79},
  reversi:{cols:8,rows:8,cellW:51,cellH:51},
  puzzle:{cols:3,rows:3,cellW:113,cellH:113},
  'sliding-puzzle':{cols:4,rows:4,cellW:93,cellH:93},
+ crossword:{cols:5,rows:5,cellW:70,cellH:70},
  'sudoku-killer':{cols:4,rows:4,cellW:78,cellH:78}
 };
 /* Only controls the engine actually handles are rendered. Tap-only games declare none. */
@@ -105,6 +106,8 @@ const GAME_MODES={
  minesweeper:{default:'beginner',unit:' 秒',options:[{id:'beginner',label:'初级 9×9 · 10 雷',order:'min'},{id:'intermediate',label:'中级 12×12 · 24 雷',order:'min'},{id:'expert',label:'高级 16×16 · 40 雷',order:'min'}]},
  tetris:{default:'marathon',options:[{id:'marathon',label:'马拉松 · 无限'},{id:'sprint',label:'40 行冲刺'}]}
 };
+/* Content packs may declare their own three-tier mode selectors. */
+Object.assign(GAME_MODES,window.ORBIT_CONTENT_MODES||{});
 const modeConfig=GAME_MODES[MODE]||null;
 let selectedMode=modeConfig?modeConfig.default:null;
 best=readBest(selectedMode);
@@ -378,18 +381,13 @@ reversi:()=>({
  text('你 / 黑棋',24,60,19,'#c4fff2');text('电脑 / 白棋',649,60,17,'#dffcff');text(this.turn===1?'你的回合':'电脑思考…',647,438,15,'#a7e7da');}
 }),
 sokoban:()=>({
- layouts:[
- ['#######','#     #','#  .  #','#  $  #','#  @  #','#     #','#######'],
- ['########','#      #','#  ..  #','#  $  #','#  @   #','#      #','########'],
- ['#########','#       #','# .   . #','# $   $ #','#   @   #','#       #','#########']
- ],
- init(){this.stage=0;this.totalMoves=0;this.load();},
- load(){const rows=this.layouts[this.stage];this.w=rows[0].length;this.h=rows.length;this.walls=new Set();this.goals=new Set();this.boxes=new Set();this.history=[];this.moves=0;for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const s=rows[y][x],key=y*this.w+x;if(s==='#')this.walls.add(key);if(s==='.'||s==='*')this.goals.add(key);if(s==='$'||s==='*')this.boxes.add(key);if(s==='@'||s==='+')this.p={x,y};}notify('关卡 '+(this.stage+1)+'：将所有箱子推到光圈上');level('LEVEL '+(this.stage+1));},
+ init(){const pack=window.ORBIT_CONTENT&&window.ORBIT_CONTENT.sokoban;const cfg=pack&&pack.modes[this.mode]||null;this.levels=pack?(cfg?pack.levels.slice(cfg.from,cfg.to):pack.levels):[];this.stage=0;this.totalMoves=0;this.load();},
+ load(){const rows=this.levels[this.stage];this.w=rows[0].length;this.h=rows.length;this.walls=new Set();this.goals=new Set();this.boxes=new Set();this.history=[];this.moves=0;for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const s=rows[y][x],key=y*this.w+x;if(s==='#')this.walls.add(key);if(s==='.'||s==='*')this.goals.add(key);if(s==='$'||s==='*')this.boxes.add(key);if(s==='@'||s==='+')this.p={x,y};}notify('关卡 '+(this.stage+1)+'/'+this.levels.length+'：将所有箱子推到光圈上');level('LEVEL '+(this.stage+1)+'/'+this.levels.length);},
  key(c){if(c==='KeyZ'){const h=this.history.pop();if(h){this.p=h.p;this.boxes=h.boxes;this.moves--;this.totalMoves=Math.max(0,this.totalMoves-1);notify('已撤销一步');}return;}const d={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]}[c];if(!d)return;const nx=this.p.x+d[0],ny=this.p.y+d[1],id=ny*this.w+nx;if(this.walls.has(id))return;const next=new Set(this.boxes);if(next.has(id)){const tx=nx+d[0],ty=ny+d[1],tid=ty*this.w+tx;if(this.walls.has(tid)||next.has(tid))return;next.delete(id);next.add(tid);tone(470);}
- this.history.push({p:{...this.p},boxes:new Set(this.boxes)});this.boxes=next;this.p={x:nx,y:ny};this.moves++;this.totalMoves++;points(Math.max(0,(this.stage+1)*450-this.totalMoves*3));if([...this.goals].every(k=>this.boxes.has(k))){tone(850);if(this.stage===this.layouts.length-1){points(Math.max(100,1500-this.totalMoves*6));finish('所有星箱归位！');return;}this.stage++;this.load();}},
+ this.history.push({p:{...this.p},boxes:new Set(this.boxes)});this.boxes=next;this.p={x:nx,y:ny};this.moves++;this.totalMoves++;points(Math.max(0,(this.stage+1)*450-this.totalMoves*3));if([...this.goals].every(k=>this.boxes.has(k))){tone(850);if(this.stage===this.levels.length-1){points(Math.max(100,1500-this.totalMoves*6));finish('所有星箱归位！');return;}this.stage++;this.load();}},
  update(){},
- draw(){fill(0,0,W,H,'#121626');const cell=52,ox=(W-this.w*cell)/2,oy=(H-this.h*cell)/2;for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const key=y*this.w+x,px=ox+x*cell,py=oy+y*cell;fill(px+1,py+1,cell-2,cell-2,this.walls.has(key)?'#304362':'#1a2741',6);if(this.walls.has(key)){fill(px+5,py+4,cell-10,7,'#5f779b',3);}else{if(this.goals.has(key)){ctx.beginPath();ctx.arc(px+26,py+26,13,0,2*Math.PI);ctx.strokeStyle='#a4ffd9';ctx.lineWidth=4;ctx.stroke();ctx.lineWidth=1;}if(this.boxes.has(key)){ctx.shadowColor='#e3bb80';ctx.shadowBlur=12;fill(px+7,py+7,cell-14,cell-14,'#d7a76d',8);ctx.shadowBlur=0;fill(px+18,py+18,cell-36,cell-36,'#714f33',3);}}}
- const px=ox+this.p.x*cell,py=oy+this.p.y*cell;ctx.fillStyle='#76e9ff';ctx.shadowColor='#76e9ff';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(px+26,py+26,17,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;text('步数 '+this.totalMoves,27,35,16,'#cadbee');text('Z = 撤销',662,35,15,'#cfe4ff');}
+ draw(){fill(0,0,W,H,'#121626');const cell=Math.min(48,Math.floor(690/this.w),Math.floor(420/this.h)),ox=(W-this.w*cell)/2,oy=(H-this.h*cell)/2,r=Math.round(cell*.5);for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const key=y*this.w+x,px=ox+x*cell,py=oy+y*cell;fill(px+1,py+1,cell-2,cell-2,this.walls.has(key)?'#304362':'#1a2741',6);if(this.walls.has(key)){fill(px+5,py+4,cell-10,7,'#5f779b',3);}else{if(this.goals.has(key)){ctx.beginPath();ctx.arc(px+cell/2,py+cell/2,Math.round(cell*.25),0,2*Math.PI);ctx.strokeStyle='#a4ffd9';ctx.lineWidth=4;ctx.stroke();ctx.lineWidth=1;}if(this.boxes.has(key)){ctx.shadowColor='#e3bb80';ctx.shadowBlur=12;fill(px+cell*.14,py+cell*.14,cell*.72,cell*.72,'#d7a76d',8);ctx.shadowBlur=0;fill(px+cell*.34,py+cell*.34,cell*.32,cell*.32,'#714f33',3);}}}
+ const px=ox+this.p.x*cell,py=oy+this.p.y*cell;ctx.fillStyle='#76e9ff';ctx.shadowColor='#76e9ff';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(px+cell/2,py+cell/2,r*.65,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;text('关卡 '+(this.stage+1)+'/'+this.levels.length,27,35,16,'#cadbee');text('步数 '+this.totalMoves,120,35,16,'#cadbee');text('Z = 撤销',662,35,15,'#cfe4ff');}
 }),
 'snake-ladder':()=>({
  snakes:{16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78},
@@ -403,19 +401,15 @@ sokoban:()=>({
  draw(){fill(0,0,W,H,'#101d2c');for(let n=1;n<=100;n++){const q=this.pos(n);fill(q.x-22,q.y-22,43,43,(Math.floor((n-1)/10)+n)%2?'#304b66':'#3c5674',4);text(String(n),q.x-14,q.y-10,11,'#b7cde1');if(this.snakes[n])text('↓',q.x,q.y+7,19,'#fc9cb0','center');if(this.ladders[n])text('↑',q.x,q.y+7,19,'#99f1bb','center');}for(const [n,c] of [[this.you,'#72e6ff'],[this.bot,'#ffafbb']]){const p=this.pos(n);ctx.beginPath();ctx.arc(p.x+(c==='#72e6ff'?-8:9),p.y+7,11,0,2*Math.PI);ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;}text('你',31,60,17,'#72e6ff');text(String(this.you),31,90,32,'#fff');text('电脑',655,60,17,'#ffb8c8');text(String(this.bot),655,90,32,'#fff');text('骰子',650,350,16,'#9cb9d8');text(this.dice?'⚄ '+this.dice:'—',650,395,24,'#fff');text(this.turn===1?'轮到你':'电脑回合',637,453,15,'#bfefff');}
 }),
 nonogram:()=>({
- patterns:[
- ['0110110','1111111','1111111','0111110','0011100','0001000','0000000'],
- ['0001000','0011100','0111110','0011100','0111110','0100010','1000001'],
- ['0111110','1000001','1010101','1000001','1011101','1000001','0111110']
- ],
- init(){this.stage=0;this.total=0;this.load();},
- load(){this.solution=this.patterns[this.stage].map(s=>s.split('').map(Number));this.mark=Array.from({length:7},()=>Array(7).fill(false));this.clicks=0;level('PUZZLE '+(this.stage+1));notify('观察边上的数字，补全像素图案');},
+ init(){const pack=window.ORBIT_CONTENT&&window.ORBIT_CONTENT.nonogram;const cfg=pack&&pack.modes[this.mode]||null;const all=pack?pack.puzzles:[];const shuffle=a=>a.slice().sort(()=>Math.random()-.5);let queue;if(cfg&&cfg.size)queue=shuffle(all.filter(p=>p.size===cfg.size)).slice(0,cfg.count);else if(cfg)queue=[...shuffle(all.filter(p=>p.size===7)).slice(0,2),...shuffle(all.filter(p=>p.size===10)).slice(0,2)];else queue=shuffle(all).slice(0,3);this.queue=queue;this.stage=0;this.total=0;this.load();},
+ load(){const p=this.queue[this.stage];this.n=p.size;this.name=p.name;this.solution=p.grid.map(s=>s.split('').map(Number));this.mark=Array.from({length:this.n},()=>Array(this.n).fill(false));this.clicks=0;const area=371;this.cell=Math.floor(area/this.n);this.ox=232+(area-this.cell*this.n)/2;this.oy=76+(area-this.cell*this.n)/2;level('PUZZLE '+(this.stage+1)+'/'+this.queue.length);notify('观察边上的数字，补全 '+this.name+' 像素图案');},
  hints(arr){const runs=[];let n=0;for(const x of arr){if(x)n++;else if(n){runs.push(n);n=0;}}if(n)runs.push(n);return runs.join(' ')||'0';},
- click(px,py){const x=Math.floor((px-246)/49),y=Math.floor((py-86)/49);if(x<0||y<0||x>6||y>6)return;this.mark[y][x]=!this.mark[y][x];this.clicks++;if(this.mark.every((row,i)=>row.every((v,j)=>Number(v)===this.solution[i][j]))){this.total+=Math.max(80,500-this.clicks*5);points(this.total);tone(900);if(this.stage===2){finish('三张数织全部完成！');return;}this.stage++;this.load();}else{points(this.total);}},
+ click(px,py){const x=Math.floor((px-this.ox)/this.cell),y=Math.floor((py-this.oy)/this.cell);if(x<0||y<0||x>=this.n||y>=this.n)return;this.mark[y][x]=!this.mark[y][x];this.clicks++;if(this.mark.every((row,i)=>row.every((v,j)=>Number(v)===this.solution[i][j]))){this.total+=Math.max(80,500-this.clicks*5);points(this.total);tone(900);if(this.stage===this.queue.length-1){finish('全部 '+this.queue.length+' 张数织完成！');return;}this.stage++;this.load();}else{points(this.total);}},
  update(){},
- draw(){fill(0,0,W,H,'#0c1629');fill(232,72,371,371,'#1b304d',16);for(let y=0;y<7;y++)for(let x=0;x<7;x++){const px=246+x*49,py=86+y*49;fill(px+1,py+1,47,47,this.mark[y][x]?'#84c9ff':'#263957',5);if(this.mark[y][x])text('✦',px+24,py+25,21,'#0c3155','center');}
- for(let i=0;i<7;i++){text(this.hints(this.solution[i]),231,86+i*49+25,15,'#b0d6f8','right');const col=this.solution.map(r=>r[i]);text(this.hints(col),246+i*49+24,55,14,'#b0d6f8','center');}
- text('画 '+(this.stage+1)+' / 3',26,45,21,'#c9e7ff');text('已填 '+this.mark.flat().filter(Boolean).length+' 格',26,85,16,'#a4c3e8');text('数字代表连续色块',612,86,13,'#a5c7e8');text('点击填充 / 取消',612,117,13,'#a5c7e8');}
+ draw(){fill(0,0,W,H,'#0c1629');fill(232,72,371,371,'#1b304d',16);const c=this.cell,ox=this.ox,oy=this.oy,n=this.n;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const px=ox+x*c,py=oy+y*c;fill(px+1,py+1,c-2,c-2,this.mark[y][x]?'#84c9ff':'#263957',5);if(this.mark[y][x])text('✦',px+c/2,py+c/2,Math.max(12,c*.42),'#0c3155','center');}
+ const hintSize=Math.max(10,Math.min(15,Math.round(c*.34)));
+ for(let i=0;i<n;i++){text(this.hints(this.solution[i]),ox-15,oy+i*c+c/2,hintSize,'#b0d6f8','right');const col=this.solution.map(r=>r[i]);text(this.hints(col),ox+i*c+c/2,oy-17,hintSize,'#b0d6f8','center');}
+ text('画 '+(this.stage+1)+' / '+this.queue.length+' · '+n+'×'+n,26,45,21,'#c9e7ff');text(this.name,26,85,16,'#a4c3e8');text('已填 '+this.mark.flat().filter(Boolean).length+' 格',26,112,14,'#a4c3e8');text('数字代表连续色块',612,86,13,'#a5c7e8');text('点击填充 / 取消',612,117,13,'#a5c7e8');}
 }),
 'math-game':()=>({
  init(){this.time=75;this.round=0;this.combo=0;this.correct=0;this.total=0;this.flash=0;this.create();},
