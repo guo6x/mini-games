@@ -11,7 +11,7 @@ window.ORBIT_CORTEX_META={
  'number-memory':{name:'数字闪忆',sub:'闪现记忆 · 序列还原 · 十轮挑战',instruction:'观察数字短暂出现，然后选择正确的数字序列。回答正确会增加长度、缩短观察时间。',hint:'尝试按 2–3 位分组记忆，而非逐位背诵。',accent:'#ffdb9a'},
  puzzle:{name:'九宫数字迷阵',sub:'3×3 滑块 · 20 次随机打乱 · 思路训练',instruction:'点击与空白格相邻的数字使它移动，恢复 1–8 的正确顺序。',hint:'先处理顶部一行，再处理最后两行。',accent:'#97eaff'},
  'sliding-puzzle':{name:'15 数码挑战',sub:'4×4 滑块 · 真实可解 · 步数统计',instruction:'点击空白格上下左右相邻的方块，目标是从 1 排列到 15，空格位于右下角。',hint:'从左上角开始逐行归位，避免打乱已经完成的部分。',accent:'#b9b2ff'},
- 'spot-difference':{name:'星图找不同',sub:'双画面对比 · 6 幅手工星景 · 每幅 5 处差异',instruction:'比较左右两侧场景，点击任意一侧不同的位置；每轮找全 5 处进入下一幅手工星景。',hint:'从形状、亮度、位置和多出的物体找线索。',accent:'#ffbdd7'},
+ 'spot-difference':{name:'星图找不同',sub:'双画面对比 · 12 幅手工星景 · 每档 4 幅',instruction:'比较左右两侧场景，点击任意一侧不同的位置；每幅固定 5 处差异，差异来自颜色、旋转或形状。停泊、轨道、深空三档各有 4 幅手工星景。',hint:'从形状、亮度、位置和多出的物体找线索。',accent:'#ffbdd7'},
  sudoku:{name:'经典数独 · 逻辑九宫',sub:'9×9 完整数独 · 合法棋盘 · 笔记挑战',instruction:'点击方格选中，用数字键 1–9 或画面下方数字键盘填数；按 Delete 清空，填满且满足数独规则通关。',hint:'优先寻找缺数最少的行、列和九宫格。',accent:'#a7fad6'}
 };
 window.ORBIT_CORTEX=api=>{

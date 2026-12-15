@@ -97,7 +97,7 @@
 - **棋盘可点（P0-2）**：gomoku、word-search、sudoku、minesweeper、chess、match3、nonogram、checkers、sokoban、mahjong 等棋盘入口在横屏/沉浸模式提供 1–6× 放大、双指缩放与拖动平移；沉浸横屏下最小格自动放大到 ≥44 CSS px，browser-smoke 对每个棋盘入口断言实际格尺寸。
 - **触控诚实化（P0-3）**：`.touch-panel` 改为按引擎实际 key/click 能力生成，tap-only 页面不再出现方向键或“动作”假按钮；动作标签按玩法写成插旗、撤销、提示、直落、暂存、冲刺等。所有可见触控键 ≥44×44，并在 browser-smoke 中逐个断言会触发引擎输入。
 - **四款旗舰（P0-5）**：2048 增加 4×4/5×5 目标模式；snake 增加经典/障碍星带、速度曲线与每日种子；minesweeper 增加 3 难度、计时、chord；tetris 增加马拉松/40 行冲刺、等级提速、NEXT 预览与 C 暂存。四款都支持分模式最佳记录、失败/胜利复盘与再来一局，并由 `orbit-classics-core.js` 的纯规则单测 + Playwright 胜负路径覆盖。
-- **验证口径**：`node --test tests/*.test.cjs` 94 项通过；`browser-smoke` 覆盖桌面、390×844 竖屏、844×390 横屏三套视口；`rules-audit` 对 57 个 2D 入口逐条执行规则断言；另跑 flagship-modes、legacy-audit、routes、vector、hyperfold 浏览器回归。仍未做真机性能与 5 人以上真人试玩，不能据此宣称精品。
+- **验证口径**：`node --test tests/*.test.cjs` 95 项通过；`browser-smoke` 覆盖桌面、390×844 竖屏、844×390 横屏三套视口；`rules-audit` 对 57 个 2D 入口逐条执行规则断言；另跑 flagship-modes、legacy-audit、routes、vector、hyperfold 浏览器回归。仍未做真机性能与 5 人以上真人试玩，不能据此宣称精品。
 
 ### 2026-12 P1 批次：内容包扩容与测试闸门
 
@@ -114,19 +114,19 @@
 | dress-up | 8 个主题 | 4 / 6 / 8 主题 | 单局最多 8 个 |
 | nonogram | 20 幅（10 幅 7×7 + 10 幅 10×10） | 7×7 / 10×10 / 混合 | 单局 3–4 幅 |
 | sokoban | 20 关 | 初级 7 / 进阶 7 / 大师 6 | 单档最多 7 关 |
-| crossword | 10 题（9 幅 4×4 + 1 幅 5×5） | 初级 4 / 进阶 3 / 专家 3 | 单档最多 4 题 |
+| crossword | 10 题（4 幅 4×4 + 4 幅 5×5 + 2 幅 6×6） | 入门 4×4 / 进阶 5×5 / 专家 5×5+6×6 | 单档最多 4 题 |
 | word-search | 3 主题 ×16 词 = 48 词 | 11×11 / 12×12 / 13×13 | 单局 9–11 词 |
 | tangram | 12 幅目标 | 4 / 4 / 4 幅 | 单档 4 幅 |
-| spot-difference | 6 幅手工星景（目标 12，见风险） | 2 / 2 / 2 幅 | 单档 2 幅 |
+| spot-difference | 12 幅手工星景 | 4 / 4 / 4 幅，难度 1–3 | 单档 4 幅 |
 
 - **内容结构**：quiz 每题含 4 个选项、正确索引与一句解释；geography 城市带大洲提示与经纬度；word-chain 干扰项按同首字 / 同音 / 形近生成且不会误伤正确首字；sokoban 20 关全部通过 BFS 可解性断言；nonogram 每幅图案的行列提示由解直接推导；crossword 每道都是行列皆为单词的 word square；tangram 每幅 7 个槽位与旋转角度完整声明；spot-difference 每幅 5 处差异均为手工指定对象。
 - **页面与目录**：13 个入口的 `sub` / `instruction` 文案、`games-data.js` 的 `levels` / `levelCount` / `modeCount` / `sessionLength` / `description` / `qualityNote` 已同步；分级仍为 candidate 5 / standard 35 / lab 19，本轮不凭内容量晋级。
 - **测试闸门**：`tests/content-packs.test.cjs` 对 13 个内容包做数量、唯一性、坐标/答案合法性、可解性与三档断言；`tests/rules-audit.cjs` 对全部 57 个 2D 入口逐一执行真实规则断言（candidate 另含成功与失败路径），移动端断言沿用 `browser-smoke` 的 390×844 / 844×390 双视口循环；`tests/word-chain-relations.test.cjs` 固定干扰项关系；`tests/coverage-gate.test.cjs` 静态校验两处清单都不漏入口。新增入口必须在同一提交补规则测试并进入 CI。
 - **规则闸门发现并修复的实现问题**：gomoku 的 `win()` 原先把落子点重复计数后多减 1，导致五连不判胜、需要六连，已改为正确的五连检测并在 rules-audit 中断言“四连不胜、五连胜”；checkers 的终局步在 `finish()` 之后才结算比分，已把计分提前到终局判断之前。bubble-shooter 的 `snap()` 直接调用会误触发下压，但真实点击流程不受影响，测试改用真实点击前置状态。
 - **已知风险与未完成项**：
-  - spot-difference 本轮完成 6 幅手工关卡（原目标 12 幅），已达到“单局无法穷尽 + 三档”，但内容量仍少于目标；扩到 12 幅不需要改引擎，只需补 `content/spot-difference.js` 与数量断言。
-  - crossword 的 10 题中仅 1 幅 5×5，其余为 4×4 word square；难度档主要按题库分组而非尺寸递进。
-  - word-search 与 crossword 的“主题/难度”是词库分组，不是自适应难度。
+  - spot-difference 已补到 12 幅手工关卡，三档各 4 幅，每幅固定 5 处差异且差异对象两两间距 >40 像素；后续仍可增加计时、提示和错误点击惩罚。
+  - crossword 已按 4×4 → 5×5 → 6×6 递进，6×6 题依赖 `stater/dearth` 等较少见词；仍缺少计时、提示与错词标记。
+  - word-search 与 crossword 的“主题/难度”是词库或尺寸分组，不是自适应难度。
   - 规则测试通过引擎内部状态驱动，能证明规则与胜负路径成立，但不等于真人手感、可读性或平衡性验证。
   - 仓库仍无后端、账号、联机、在线排行榜与真实音频；`sounds/*.mp3` 仍是占位文件。
 

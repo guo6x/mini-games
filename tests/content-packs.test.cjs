@@ -128,16 +128,33 @@ test('sokoban pack: 20 rectangular levels with balanced boxes and solvable paths
  for(const m of modes)assert.equal(p.levels.slice(m.from,m.to).length,m.to-m.from);
 });
 
-test('crossword pack: ten symmetric word squares with matching clues',()=>{
+test('crossword pack: ten symmetric word squares with increasing sizes',()=>{
  const p=pack('crossword');assert.equal(p.sets.length,10);
+ const sizes={4:0,5:0,6:0};
  for(const s of p.sets){
-  const n=s.rows.length;assert.equal(n,s.across.length,s.rows[0]+' across clues');assert.equal(n,s.down.length,s.rows[0]+' down clues');
+  const n=s.rows.length;assert.ok(sizes[n]!==undefined,'unexpected size '+n);sizes[n]++;
+  assert.equal(n,s.across.length,s.rows[0]+' across clues');assert.equal(n,s.down.length,s.rows[0]+' down clues');
   for(const row of s.rows){assert.equal(row.length,n);assert.match(row,/^[A-Z]+$/);}
   for(let x=0;x<n;x++){const col=s.rows.map(r=>r[x]).join('');assert.ok(s.rows.includes(col),'column '+col+' must also be a word');}
   for(const clue of s.across.concat(s.down))assert.ok(clue.length>=2);
  }
- const modes=Object.values(p.modes);assert.equal(modes.length,3);
- const covered=new Set();for(const m of modes)for(let i=m.from;i<m.to;i++)covered.add(i);assert.equal(covered.size,10);
+ assert.equal(sizes[4],4,'crossword needs four 4x4 boards');
+ assert.equal(sizes[5],4,'crossword needs four 5x5 boards');
+ assert.equal(sizes[6],2,'crossword needs two 6x6 boards');
+ const order=['easy','advanced','expert'];const modes=p.modes;
+ assert.equal(Object.keys(modes).length,3);
+ let previous=0;
+ for(const k of order){
+  const m=modes[k],list=p.sets.slice(m.from,m.to);
+  assert.ok(list.length>=3,k+' needs at least three puzzles');
+  const min=Math.min(...list.map(s=>s.rows.length)),max=Math.max(...list.map(s=>s.rows.length));
+  assert.ok(min>=previous,'difficulty tiers must not shrink in size');
+  if(k==='easy')assert.equal(max,4,'easy tier must be 4x4 only');
+  if(k==='advanced')assert.equal(min,5,'advanced tier must be 5x5 or larger');
+  if(k==='expert')assert.ok(list.some(s=>s.rows.length===6),'expert tier must include a 6x6 board');
+  previous=min;
+ }
+ const covered=new Set();for(const m of Object.values(modes))for(let i=m.from;i<m.to;i++)covered.add(i);assert.equal(covered.size,10);
 });
 
 test('word-search pack: three themes with large unique banks',()=>{
@@ -151,15 +168,39 @@ test('tangram pack: twelve targets of seven slots with valid geometry',()=>{
  const covered=new Set();for(const m of Object.values(p.modes))for(let i=m.from;i<m.to;i++)covered.add(i);assert.equal(covered.size,12);
 });
 
-test('spot-difference pack: six hand-authored scenes with five marked differences',()=>{
- const p=pack('spot-difference');assert.equal(p.scenes.length,6);
- for(const s of p.scenes){
-  assert.equal(s.diffs.length,5,s.name+' needs five differences');assert.equal(new Set(s.diffs).size,5);
-  assert.ok(s.objects.length>=12,s.name+' needs a rich scene');
-  for(const i of s.diffs)assert.ok(i>=0&&i<s.objects.length,s.name+' diff index');
-  for(const o of s.objects){assert.ok(o.t>=0&&o.t<=4);assert.ok(o.x>=10&&o.x<=354&&o.y>=10&&o.y<=295,s.name+' object inside panel');assert.ok(o.r>=6);assert.match(o.c,/^#[0-9a-f]{6}$/i);}
+test('spot-difference pack: twelve hand-authored scenes with five spread differences',()=>{
+ const p=pack('spot-difference');assert.equal(p.scenes.length,12);
+ const tiers=Object.keys(p.modes);assert.deepEqual(tiers,['dock','orbit','deep']);
+ tiers.forEach((k,tierIndex)=>{
+  const m=p.modes[k];assert.equal(m.to-m.from,4,k+' needs four scenes');
+  const list=p.scenes.slice(m.from,m.to);assert.equal(list.length,4);
+  for(const s of list){
+   assert.equal(s.difficulty,tierIndex+1,s.name+' difficulty must match tier');
+   assert.ok(typeof s.focus==='string'&&s.focus.length>=4,s.name+' needs a focus note');
+   assert.equal(s.diffs.length,5,s.name+' needs five differences');assert.equal(new Set(s.diffs).size,5);
+   assert.ok(s.objects.length>=12,s.name+' needs a rich scene');
+   for(const i of s.diffs)assert.ok(i>=0&&i<s.objects.length,s.name+' diff index');
+   for(let a=0;a<s.diffs.length;a++)for(let b=a+1;b<s.diffs.length;b++){
+    const A=s.objects[s.diffs[a]],B=s.objects[s.diffs[b]];
+    assert.ok(Math.hypot(A.x-B.x,A.y-B.y)>40,s.name+' differences must be spatially distinct');
+   }
+   for(const o of s.objects){assert.ok(o.t>=0&&o.t<=4);assert.ok(o.x>=10&&o.x<=354&&o.y>=10&&o.y<=295,s.name+' object inside panel');assert.ok(o.r>=6);assert.match(o.c,/^#[0-9a-f]{6}$/i);}
+  }
+ });
+ const covered=new Set();for(const m of Object.values(p.modes))for(let i=m.from;i<m.to;i++)covered.add(i);assert.equal(covered.size,12);
+});
+
+test('games-data catalog matches the content pack counts',()=>{
+ const data={};vm.runInNewContext(fs.readFileSync(path.join(root,'games-data.js'),'utf8')+'\n;globalThis.items=GAMES_DATA;',data);
+ const expected={'typing-game':210,quiz:108,geography:40,hangman:60,'word-chain':5,cooking:20,'dress-up':8,nonogram:20,sokoban:20,crossword:10,'word-search':48,tangram:12,'spot-difference':12};
+ for(const [id,count] of Object.entries(expected)){
+  const g=data.items.find(x=>x.id===id);
+  assert.ok(g,'missing catalog entry '+id);
+  assert.equal(g.levelCount,count,id+' levelCount');
+  assert.equal(g.modeCount,3,id+' modeCount');
+  assert.ok(g.levels.includes(String(count)),id+' levels text must show '+count);
+  assert.ok(g.description.length>=10,id+' description');
  }
- const covered=new Set();for(const m of Object.values(p.modes))for(let i=m.from;i<m.to;i++)covered.add(i);assert.equal(covered.size,6);
 });
 
 test('all content games load their pack before the engine and register three modes',()=>{

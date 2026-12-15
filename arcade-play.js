@@ -66,7 +66,7 @@ const BOARD_GAMES={
  reversi:{cols:8,rows:8,cellW:51,cellH:51},
  puzzle:{cols:3,rows:3,cellW:113,cellH:113},
  'sliding-puzzle':{cols:4,rows:4,cellW:93,cellH:93},
- crossword:{cols:5,rows:5,cellW:70,cellH:70},
+ crossword:{cols:6,rows:6,cellW:58,cellH:58},
  'sudoku-killer':{cols:4,rows:4,cellW:78,cellH:78}
 };
 /* Only controls the engine actually handles are rendered. Tap-only games declare none. */

@@ -262,16 +262,16 @@ const GAMES_DATA = [
     "icon": "🔤",
     "category": "puzzle",
     "difficulty": "hard",
-    "description": "在 10 道横纵交叉的英文单词方阵中填字，分三档难度。",
+    "description": "在 10 道横纵交叉的英文单词方阵中填字，按 4×4 / 5×5 / 6×6 递增难度。",
     "tags": [
       "英文",
       "词汇",
       "填字"
     ],
-    "levels": "10 题 · 3 档",
+    "levels": "10 题 · 4×4 / 5×5 / 6×6",
     "levelCount": 10,
     "modeCount": 3,
-    "sessionLength": "4–10 分钟",
+    "sessionLength": "4–12 分钟",
     "controls": "键盘字母 / 触控输入",
     "ending": "无失败结局",
     "file": "crossword.html",
@@ -280,7 +280,8 @@ const GAMES_DATA = [
     "revamped": true,
     "edition": "unified-v2",
     "qualityTier": "standard",
-    "dimension": "2d"
+    "dimension": "2d",
+    "qualityNote": "已覆盖 4×4、5×5、6×6 三种尺寸，仍缺少计时、提示与错词标记"
   },
   {
     "id": "dress-up",
@@ -1184,15 +1185,15 @@ const GAMES_DATA = [
     "icon": "🎮",
     "category": "puzzle",
     "difficulty": "medium",
-    "description": "比较双图，在 6 幅手工星景中找出每幅的 5 处差异。",
+    "description": "比较双图，在 12 幅手工星景中找出每幅的 5 处差异。",
     "tags": [
       "找不同",
       "观察"
     ],
-    "levels": "6 幅手工星景 · 3 档",
-    "levelCount": 6,
+    "levels": "12 幅手工星景 · 3 档",
+    "levelCount": 12,
     "modeCount": 3,
-    "sessionLength": "2–5 分钟",
+    "sessionLength": "4–8 分钟",
     "controls": "点击画面 / 触控",
     "ending": "无失败结局",
     "file": "spot-difference.html",
@@ -1202,7 +1203,7 @@ const GAMES_DATA = [
     "edition": "unified-v3",
     "qualityTier": "lab",
     "dimension": "2d",
-    "qualityNote": "已改为 6 幅手工构图并分档，仍可继续扩充至 12 幅"
+    "qualityNote": "12 幅手工构图分三档，差异集中在颜色/旋转/形状，仍缺少提示与计时压力"
   },
   {
     "id": "sudoku-killer",
