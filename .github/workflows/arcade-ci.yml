@@ -22,6 +22,8 @@ jobs:
           node --check arcade-extra.js
           for f in content/*.js; do node --check "$f"; done
           node --test tests/content-packs.test.cjs
+          node --test tests/word-chain-relations.test.cjs
+          node --test tests/coverage-gate.test.cjs
           node --check orbit-classics-core.js
           node --test tests/orbit-classics.test.cjs
           node --check orbit-nebula-core.js

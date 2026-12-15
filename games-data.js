@@ -390,7 +390,7 @@ const GAMES_DATA = [
     "icon": "🎮",
     "category": "puzzle",
     "difficulty": "medium",
-    "description": "看城市名和地区提示，在简化世界地图上点击大致位置，越接近得分越高。",
+    "description": "看城市名和地区提示，在简化世界地图上点击大致位置；40 座城市分三档规模，越接近得分越高。",
     "tags": [
       "地理",
       "定位"

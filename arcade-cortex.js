@@ -103,7 +103,7 @@ window.ORBIT_CORTEX=api=>{
  }),
  puzzle:sliding(3),'sliding-puzzle':sliding(4),
  'spot-difference':()=>({
-  init(){const pack=window.ORBIT_CONTENT&&window.ORBIT_CONTENT['spot-difference'];const cfg=pack&&pack.modes[this.mode]||null;const all=pack?pack.scenes:[];this.scenes=cfg?all.slice(cfg.from,cfg.to):all;this.stage=0;this.total=0;this.load();},
+  init(){const pack=window.ORBIT_CONTENT&&window.ORBIT_CONTENT['spot-difference'];const cfg=pack&&pack.modes[this.mode]||null;const all=pack?pack.scenes:[];this.scenes=cfg?all.slice(cfg.from,cfg.to).sort(()=>Math.random()-.5):all;this.stage=0;this.total=0;this.load();},
   load(){const s=this.scenes[this.stage]||{name:'星图',bg:'#223d64',objects:[],diffs:[]};this.sceneData=s;this.objects=s.objects;this.diffs=s.diffs;this.found=new Set();level('SCENE '+(this.stage+1)+'/'+this.scenes.length);notify('左右两幅画有 5 处不同，点击物体附近即可标记。');},
   click(x,y){const side=x>400?1:0,sx=side?412:24,sy=113;if(!hit(x,y,sx,sy,364,305))return;const localX=x-sx,localY=y-sy;let best=-1,dist=999;for(const i of this.diffs){const o=this.objects[i],d=Math.hypot(localX-o.x,localY-o.y);if(d<dist){best=i;dist=d;}}if(dist>26||this.found.has(best)){notify('继续寻找不同的细节');return;}this.found.add(best);this.total+=110;points(this.total);tone(790);if(this.found.size===5){if(this.stage===this.scenes.length-1){finish('全部 '+this.scenes.length+' 幅星图勘误！');return;}this.stage++;this.load();}},
   update(){},

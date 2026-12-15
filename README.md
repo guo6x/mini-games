@@ -27,14 +27,17 @@ node --check arcade-cortex.js
 node --check arcade-kinetic.js
 node --check arcade-strategy.js
 node --test tests/arcade-health.test.cjs
+node --test tests/content-packs.test.cjs
+node --test tests/word-chain-relations.test.cjs
 
 # 安装 Playwright/Chromium 后运行
 python3 -m http.server 4173
 node tests/browser-smoke.cjs
+node tests/rules-audit.cjs
 node tests/legacy-audit.cjs
 ```
 
-CI 对 57 款逐个执行桌面和移动端启动与基本操作回归；有界的规则交互测试检验部分具体机制。**自动测试可以证明基础运行与规则动作，不等于经过长期真人游戏体验测试、所有关卡验证或商业发行质量。**
+CI 对 57 个 2D 入口逐个执行桌面、横屏与竖屏启动/暂停/重置/触控回归，并用 `rules-audit` 为每个入口执行一条题材相关的真实规则断言（候选作品另含胜负路径）；内容包数量、唯一性与可解性由 `content-packs` 校验。**自动测试可以证明基础运行、内容规模与规则动作，不等于经过长期真人游戏体验测试、所有关卡手感验证或商业发行质量。**
 
 ### 已知边界
 

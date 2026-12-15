@@ -31,7 +31,7 @@ window.ORBIT_FINAL=api=>{
  }),
  'dress-up':()=>({
   names:['发型','上衣','下装','饰品'],
-  init(){const pack=window.ORBIT_CONTENT&&window.ORBIT_CONTENT['dress-up'];const cfg=pack&&pack.modes[this.mode]||null;this.themes=pack?pack.themes.slice(0,cfg?cfg.count:pack.themes.length):[];this.pass=cfg?cfg.pass:75;this.stage=0;this.total=0;this.tries=0;this.style=[0,0,0,0];this.message='按主题挑选四件单品';this.ratings=[];level('STYLE 1/'+Math.max(1,this.themes.length));},
+  init(){const pack=window.ORBIT_CONTENT&&window.ORBIT_CONTENT['dress-up'];const cfg=pack&&pack.modes[this.mode]||null;this.themes=pack?pack.themes.slice().sort(()=>Math.random()-.5).slice(0,cfg?cfg.count:pack.themes.length):[];this.pass=cfg?cfg.pass:75;this.stage=0;this.total=0;this.tries=0;this.style=[0,0,0,0];this.message='按主题挑选四件单品';this.ratings=[];level('STYLE 1/'+Math.max(1,this.themes.length));},
   click(x,y){const row=Math.floor((y-107)/72);if(x>=35&&x<318&&row>=0&&row<4){const n=Math.floor((x-35)/67);if(n>=0&&n<4){this.style[row]=n;tone(420);return;}}if(y>=422&&x>=320&&x<612)this.submit();},
   submit(){const th=this.themes[this.stage];if(!th)return;const matches=this.style.filter((n,i)=>n===th.win[i]).length;const score=matches*25;this.tries++;this.message='本轮造型评分：'+score+' 分';notify(this.message);tone(score>=this.pass?900:240);if(score>=this.pass){this.total+=score;points(this.total);this.stage++;this.tries=0;this.style=[0,0,0,0];if(this.stage===this.themes.length){finish('全部 '+this.themes.length+' 个主题达标，未来造型师！');return;}level('STYLE '+(this.stage+1)+'/'+this.themes.length);}else if(this.tries>=4){this.tries=0;this.message='本轮尚未达标，请重新挑选主题单品';}},
   update(){},
