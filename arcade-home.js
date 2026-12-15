@@ -82,7 +82,10 @@ function card(g){
   const article=el('article','game-card');article.dataset.quality=g.qualityTier;
   const cover=el('div','card-cover');cover.style.setProperty('--glow',['#243c7c','#1f5670','#543a85','#28505f'][Math.abs(g.id.length*13)%4]);const poster=el('canvas','game-poster');poster.width=350;poster.height=168;poster.setAttribute('aria-hidden','true');cover.append(poster);renderPoster(poster,g);const emblem=el('span','poster-emblem',g.icon);emblem.setAttribute('aria-hidden','true');cover.append(emblem);
   cover.setAttribute('aria-hidden','true');cover.append(el('span','tiny-status',g.qualityTier==='candidate'?'优先体验':g.qualityTier==='lab'?'实验版':'基础可玩'));
-  const b=el('div','game-body');b.append(el('h3','',g.name),el('p','',g.description));if(g.qualityTier==='lab'&&g.qualityNote)b.append(el('p','quality-note','待改进：'+g.qualityNote));
+  const b=el('div','game-body');b.append(el('h3','',g.name),el('p','',g.description));
+  const facts=[g.levels,g.sessionLength,g.controls,g.ending].filter(Boolean);
+  if(facts.length)b.append(el('div','card-meta',facts.join(' · ')));
+  if(g.qualityTier==='lab'&&g.qualityNote)b.append(el('p','quality-note','待改进：'+g.qualityNote));
   const end=el('div','game-bottom');end.append(el('span','category',label(g)));
   if(g.status==='playable'){const play=el('a','play-link',g.qualityTier==='lab'?'试玩实验版 ↗':'开始挑战 ↗');play.href=g.file;play.setAttribute('aria-label','开始'+g.name);play.addEventListener('click',e=>{e.preventDefault();navigate(g);});end.append(play);}
   else end.append(el('span','preview-message','暂不作为正式游戏'));

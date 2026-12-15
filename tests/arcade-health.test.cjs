@@ -24,7 +24,7 @@ test('editorial tiers remain honest for all 59 playable games',()=>{
  const picks=games.filter(g=>g.qualityTier==='candidate');
  const lab=games.filter(g=>g.qualityTier==='lab');
  const other=games.filter(g=>g.qualityTier==='standard');
- assert.equal(picks.length,10);assert.equal(lab.length,19);assert.equal(other.length,30);
+ assert.equal(picks.length,5);assert.equal(lab.length,19);assert.equal(other.length,35);
  for(const g of games){
   assert.ok(['2d','3d','4d'].includes(g.dimension));
   assert.equal(g.featured,g.qualityTier==='candidate');
@@ -39,11 +39,11 @@ test('crossword letter modes cannot be swallowed by restart/pause shortcuts',()=
  assert.match(source,/\['hangman','crossword'\]\.includes\(MODE\)/);
 });
 
-test('2D flagship has original rules/renderer scripts and remains one of ten candidates',()=>{
+test('2D flagship has original rules/renderer scripts and remains one of five candidates',()=>{
  const g=games.find(g=>g.id==='space-shooter');
  assert.equal(g.qualityTier,'candidate');assert.equal(g.edition,'flagship-v1');
  assert.equal(g.dimension,'2d');
- assert.equal(games.filter(g=>g.qualityTier==='candidate').length,10);
+ assert.equal(games.filter(g=>g.qualityTier==='candidate').length,5);
  const s=read('space-shooter.html');
  for(const p of ['orbit-nebula-core.js','orbit-nebula-strike.js','arcade-play.js'])assert.ok(s.includes(p),p);
  assert.ok(s.indexOf('orbit-nebula-core.js')<s.indexOf('orbit-nebula-strike.js'));
@@ -66,3 +66,39 @@ test('3D flight has a real independent renderer, simulation, lab disclosure and 
 });
 
 test('4D puzzle has independent W coordinate, 5 solvable levels, assets and honest lab status',()=>{const g=games.find(x=>x.id==='hyperfold');assert.ok(g);assert.equal(g.dimension,'4d');assert.equal(g.qualityTier,'lab');const html=read(g.file);for(const s of ['hyperfold-core.js','hyperfold-game.js','hyperfold.css','id="field"'])assert.ok(html.includes(s));for(const s of ['hyperfold-core.js','hyperfold-game.js','hyperfold.css','tests/hyperfold.test.cjs'])assert.ok(fs.existsSync(path.join(root,s)));});
+
+test('all 59 cards carry real descriptions, tags and decision facts',()=>{
+ for(const g of games){
+  assert.notEqual(g.description.trim(),'浏览器里的轻量小游戏挑战。',g.id+' keeps the placeholder description');
+  assert.ok(g.description.trim().length>=12,g.id+' description is too short to help a player choose');
+  assert.ok(Array.isArray(g.tags)&&g.tags.length>=2,g.id+' needs at least two real tags');
+  assert.equal(typeof g.levels,'string',g.id+' levels');assert.ok(g.levels.trim().length>=2,g.id+' levels text');
+  assert.equal(typeof g.levelCount,'number',g.id+' levelCount');assert.ok(Number.isInteger(g.levelCount)&&g.levelCount>=0,g.id+' levelCount');
+  assert.equal(typeof g.modeCount,'number',g.id+' modeCount');assert.ok(Number.isInteger(g.modeCount)&&g.modeCount>=1,g.id+' modeCount');
+  assert.equal(typeof g.sessionLength,'string',g.id+' sessionLength');assert.ok(g.sessionLength.trim().length>=2,g.id+' sessionLength text');
+  assert.equal(typeof g.controls,'string',g.id+' controls');assert.ok(g.controls.trim().length>=2,g.id+' controls text');
+  assert.ok(['有失败结局','无失败结局'].includes(g.ending),g.id+' ending must state whether failing is possible');
+ }
+});
+
+test('only five candidates remain and each clears the promotion bar',()=>{
+ const picks=games.filter(g=>g.qualityTier==='candidate');
+ assert.deepEqual(picks.map(g=>g.id).sort(),['2048','minesweeper','snake','space-shooter','tetris']);
+ for(const g of picks){
+  assert.ok(g.modeCount>=2||g.levelCount>=3,g.id+' needs two modes or three authored levels');
+  assert.equal(g.ending,'有失败结局',g.id+' needs a real failure state');
+  assert.ok(typeof g.rulesTest==='string'&&g.rulesTest.endsWith('.cjs'),g.id+' needs a rules test path');
+  assert.ok(fs.existsSync(path.join(root,g.rulesTest)),g.id+' rules test file is missing: '+g.rulesTest);
+ }
+});
+
+test('the twelve former placeholder entries now describe their real rules',()=>{
+ const ids=['city-builder','dress-up','fishing','geography','jigsaw-puzzle','nonogram','pet-care','pinball','quiz','snake-ladder','sokoban','sudoku-killer'];
+ for(const id of ids){
+  const g=games.find(x=>x.id===id);assert.ok(g,id+' is missing from the catalog');
+  assert.notEqual(g.description,'浏览器里的轻量小游戏挑战。',id+' still uses the placeholder description');
+  assert.ok(g.tags.length>=2,id+' still has no usable tags');
+ }
+ assert.equal(games.filter(g=>g.description==='浏览器里的轻量小游戏挑战。').length,0);
+});
+

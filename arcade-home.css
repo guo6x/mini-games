@@ -17,6 +17,10 @@
 @media(max-width:410px){.card-cover .poster-emblem{width:48px;height:48px;font-size:25px}}
 @media(prefers-reduced-motion:reduce){.poster-emblem{transform:none!important}}
 
+/* Decision facts under each card description: levels, session, controls, ending. */
+.card-meta{font-size:10px;line-height:1.6;color:#8ea6c8;margin:-6px 0 13px;letter-spacing:.01em}
+@media(max-width:760px){.card-meta{font-size:9.5px;margin:-4px 0 11px}}
+
 /* Experimental catalog curation; visible but not presented as finished art. */
 .game-card[data-quality="candidate"]{border-color:#76c9ed55;box-shadow:inset 0 1px 0 #b0f0fb15}
 .game-card[data-quality="candidate"] .tiny-status{border-color:#86e9e5a0;color:#abfbe9}
