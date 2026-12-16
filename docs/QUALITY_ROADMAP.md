@@ -97,7 +97,7 @@
 - **棋盘可点（P0-2）**：gomoku、word-search、sudoku、minesweeper、chess、match3、nonogram、checkers、sokoban、mahjong 等棋盘入口在横屏/沉浸模式提供 1–6× 放大、双指缩放与拖动平移；沉浸横屏下最小格自动放大到 ≥44 CSS px，browser-smoke 对每个棋盘入口断言实际格尺寸。
 - **触控诚实化（P0-3）**：`.touch-panel` 改为按引擎实际 key/click 能力生成，tap-only 页面不再出现方向键或“动作”假按钮；动作标签按玩法写成插旗、撤销、提示、直落、暂存、冲刺等。所有可见触控键 ≥44×44，并在 browser-smoke 中逐个断言会触发引擎输入。
 - **四款旗舰（P0-5）**：2048 增加 4×4/5×5 目标模式；snake 增加经典/障碍星带、速度曲线与每日种子；minesweeper 增加 3 难度、计时、chord；tetris 增加马拉松/40 行冲刺、等级提速、NEXT 预览与 C 暂存。四款都支持分模式最佳记录、失败/胜利复盘与再来一局，并由 `orbit-classics-core.js` 的纯规则单测 + Playwright 胜负路径覆盖。
-- **验证口径**：`node --test tests/*.test.cjs` 95 项通过；`browser-smoke` 覆盖桌面、390×844 竖屏、844×390 横屏三套视口；`rules-audit` 对 57 个 2D 入口逐条执行规则断言；另跑 flagship-modes、legacy-audit、routes、vector、hyperfold 浏览器回归。仍未做真机性能与 5 人以上真人试玩，不能据此宣称精品。
+- **验证口径**：`node --test tests/*.test.cjs` 124 项通过；`browser-smoke` 覆盖桌面、390×844 竖屏、844×390 横屏三套视口；`rules-audit` 对 57 个 2D 入口逐条执行规则断言；另跑 flagship-modes、legacy-audit、routes、vector、hyperfold 浏览器回归。仍未做真机性能与 5 人以上真人试玩，不能据此宣称精品。
 
 ### 2026-12 P1 批次：内容包扩容与测试闸门
 
