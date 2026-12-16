@@ -8,7 +8,7 @@ const map={
  platformer:{name:'跃动星球',sub:'穿越星际平台 · 收集星币 · 抵达终点',instruction:'方向键或 A / D 移动，空格 / ↑ / W 跳跃。掉落会消耗生命，从最近的平台重新出发。',hint:'先观察下一块平台，再起跳。',accent:'#b29eff'},
  'tower-defense':{name:'星际防线',sub:'自由布塔 · 自动瞄准 · 无限波次',instruction:'点击空地建造防御塔（80 能量），点击已有塔升级（100 能量）。保护核心，敌人每波都会更强。',hint:'优先覆盖路径拐角，可提升命中率。',accent:'#78f7c1'},
  match3:{name:'宝石三消',sub:'交换相邻宝石 · 连锁反应 · 60 秒限时',instruction:'点击两颗相邻的宝石交换位置，至少连成三个相同颜色才能消除。连锁消除有额外分数。',hint:'寻找可以同时造成两处消除的交换。',accent:'#ffb0e4'},
- 'maze-runner':{name:'迷宫突围',sub:'随机生成 · 三重关卡 · 时间挑战',instruction:'方向键或 WASD 控制角色穿过迷宫，抵达右下角出口。每一关都会重新生成迷宫。',hint:'走过的路会留下蓝色痕迹，尽量减少回头。',accent:'#82dfff'},
+ 'maze-runner':{name:'迷宫突围',sub:'随机生成 · 三重关卡 · 每关倒计时',instruction:'方向键或 WASD 控制角色穿过迷宫，抵达右下角出口。三关分别限时 70 / 60 / 50 秒，超时即失败；每关都会重新生成迷宫。',hint:'走过的路会留下蓝色痕迹，尽量减少回头，先沿一条主干道冲到出口。',accent:'#82dfff'},
  reversi:{name:'黑白棋对战',sub:'经典翻转棋 · 单人挑战电脑',instruction:'你执黑棋。点击合法落点，夹住对方棋子并翻转；电脑执白棋。双方均无合法走法时结算。',hint:'四个角价值最高，尽量控制角位。',accent:'#b7fbd3'},
  sokoban:{name:'星箱计划',sub:'推箱入位 · 20 关 · 三档难度 · 支持撤销',instruction:'使用方向键/WASD 推动箱子到发光目标位置。按 Z 撤销上一步；箱子不能拉回来。开局可选择初级、进阶或大师档位。',hint:'别把箱子推进无法离开的死角。',accent:'#f5d18b'},
  'snake-ladder':{name:'蛇梯棋对决',sub:'掷骰前进 · 扶梯加速 · 巨蛇回退',instruction:'点击棋盘或按空格掷骰，你先手、电脑后手。抵达或超过第 100 格获胜。',hint:'梯子帮助跃进，蛇会送你退回去。',accent:'#83edbd'},
@@ -75,6 +75,7 @@ const TOUCH_CONTROLS={
  platformer:[['ArrowLeft','←','向左'],['ArrowRight','→','向右'],['Space','跳跃','跳跃']],
  'maze-runner':[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右']],
  sokoban:[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右'],['KeyZ','撤销','撤销一步']],
+ sudoku:[['KeyH','提示','填入一个正确数字']],
  'snake-ladder':[['Space','掷骰','掷骰子']],
  pinball:[['ArrowLeft','左挡板','左挡板'],['ArrowRight','右挡板','右挡板']],
  crossword:[['ArrowLeft','←','向左'],['ArrowUp','↑','向上'],['ArrowDown','↓','向下'],['ArrowRight','→','向右'],['Backspace','删除','删除字母']],
@@ -131,6 +132,8 @@ $('gameName').textContent=meta.name;$('gameSubtitle').textContent=meta.sub;$('ga
 $('bestValue').textContent=best;
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
 const rand=(a,b)=>a+Math.random()*(b-a);
+const pressure=window.ORBIT_PRESSURE||null;
+const gradeRun=o=>pressure?pressure.gradeRun(o):{rank:'',score:0};
 const R=(x,y,w,h,r=8)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
 const fill=(x,y,w,h,color,r=0)=>{ctx.fillStyle=color;if(r){R(x,y,w,h,r);ctx.fill();}else ctx.fillRect(x,y,w,h);};
 const text=(s,x,y,size=16,color='#eef6ff',align='left',weight=700)=>{ctx.font=weight+' '+size+'px system-ui,sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(s,x,y);ctx.textAlign='left';};
@@ -148,7 +151,24 @@ function finish(message,detail){if(ended)return;playing=false;ended=true;paused=
  $('bestValue').textContent=best;
  const lines=detail&&Array.isArray(detail.lines)?detail.lines.slice():[];
  lines.push('本局 '+score+' 分');lines.push('个人最佳 '+best+(modeConfig?.unit||' 分'));
- $('overlay').hidden=false;$('overlayKicker').textContent='ROUND COMPLETE';$('overlayTitle').textContent=message;$('overlayDescription').textContent=lines.join(' · ');$('startBtn').textContent='再来一局';notify(message);tone(750);}
+ $('overlay').hidden=false;$('overlayKicker').textContent=detail&&detail.fail?'ROUND FAILED':'ROUND COMPLETE';$('overlayTitle').textContent=message;$('overlayDescription').textContent=lines.join(' · ');$('startBtn').textContent='再来一局';
+ resultStats(detail);notify(message);tone(detail&&detail.fail?260:750);}
+/* Shared settlement panel: every finished round reports time, moves, rating and the saved best. */
+function resultStats(detail){
+ const box=document.querySelector('.overlay-box');if(!box)return;
+ let list=document.getElementById('resultStats');
+ if(!list){list=document.createElement('ul');list.id='resultStats';list.className='result-stats';list.setAttribute('aria-label','本局结算');box.insertBefore(list,$('startBtn'));}
+ list.textContent='';box.classList.toggle('is-fail',!!(detail&&detail.fail));
+ const moves=detail&&typeof detail.moves==='number'?detail.moves:engine&&typeof engine.moves==='number'?engine.moves:engine&&typeof engine.steps==='number'?engine.steps:null;
+ const rank=detail&&detail.rank?String(detail.rank):null;
+ const rows=[['用时',elapsed>=1?Math.round(elapsed)+' 秒':'不足 1 秒']];
+ if(moves!=null)rows.push(['步数',String(moves)]);
+ if(rank)rows.push(['评级',rank]);
+ rows.push(['个人最佳',String(best)+(modeConfig?.unit||' 分')]);
+ for(const [label,value] of rows){
+  const li=document.createElement('li');const key=document.createElement('span');key.textContent=label;const val=document.createElement('strong');val.textContent=value;li.append(key,val);list.append(li);
+ }
+}
 function begin(){engine=engines[MODE]();if(selectedMode)engine.mode=selectedMode;points(0);level('01');elapsed=0;engine.init();ended=false;paused=false;playing=true;$('overlay').hidden=true;$('statusPill').textContent='进行中';$('pauseBtn').textContent='暂停';$('startBtn').textContent='重新开始';notify('挑战开始，祝你好运！');tone(520);}
 function togglePause(){if(!playing||ended)return;paused=!paused;keys.clear();$('pauseBtn').textContent=paused?'继续':'暂停';$('statusPill').textContent=paused?'已暂停':'进行中';notify(paused?'游戏暂停':'继续挑战');}
 function frame(t){requestAnimationFrame(frame);if(!engine)return;const dt=last?Math.min(.04,(t-last)/1000):0;last=t;if(playing&&!paused){elapsed+=dt;engine.update(dt);}engine.draw();}
@@ -362,10 +382,10 @@ match3:()=>({
 }),
 'maze-runner':()=>({
  init(){this.levelNum=1;this.totalScore=0;this.totalTime=0;this.create();},
- create(){this.w=29;this.h=17;this.grid=Array.from({length:this.h},()=>Array(this.w).fill(1));this.visited=new Set();const st=[[1,1]];this.grid[1][1]=0;while(st.length){const [x,y]=st[st.length-1];const choices=[[2,0],[-2,0],[0,2],[0,-2]].filter(([dx,dy])=>x+dx>0&&y+dy>0&&x+dx<this.w-1&&y+dy<this.h-1&&this.grid[y+dy][x+dx]===1);if(!choices.length){st.pop();continue;}const [dx,dy]=choices[Math.floor(rand(0,choices.length))];this.grid[y+dy/2][x+dx/2]=0;this.grid[y+dy][x+dx]=0;st.push([x+dx,y+dy]);}this.x=1;this.y=1;this.steps=0;this.time=0;this.visited.add('1,1');notify('找到右下角的出口');},
- key(c){const dirs={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};const d=dirs[c];if(!d)return;const nx=this.x+d[0],ny=this.y+d[1];if(!this.grid[ny]||this.grid[ny][nx]!==0){tone(180);return;}this.x=nx;this.y=ny;this.steps++;this.visited.add(nx+','+ny);if(nx===this.w-2&&ny===this.h-2){const reward=Math.max(80,600-this.time*9-this.steps*2);this.totalScore+=Math.floor(reward);points(this.totalScore);tone(810);if(this.levelNum===3){finish('三关通关！迷宫大师');return;}this.levelNum++;this.create();level('MAZE '+this.levelNum);}},
- update(dt){this.time+=dt;this.totalTime+=dt;},
- draw(){fill(0,0,W,H,'#0c1428');const s=24,ox=52,oy=42;for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const px=ox+x*s,py=oy+y*s;if(this.grid[y][x]===1){fill(px+1,py+1,s-2,s-2,'#254268',4);fill(px+3,py+2,s-6,3,'#5c83b44d');}else fill(px,py,s,s,this.visited.has(x+','+y)?'#244d69':'#15263b');}fill(ox+(this.w-2)*s+4,oy+(this.h-2)*s+4,s-8,s-8,'#b3f9c0',6);ctx.shadowBlur=22;ctx.shadowColor='#83e9ff';ctx.beginPath();ctx.fillStyle='#78e1ff';ctx.arc(ox+this.x*s+12,oy+this.y*s+12,8,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;text('关卡 '+this.levelNum+'/3',27,22,16,'#c9e6ff');text('计时 '+Math.floor(this.time)+'s',675,22,15,'#c9e6ff');text('步数 '+this.steps,675,481,15,'#c9e6ff');}
+ create(){this.w=29;this.h=17;this.grid=Array.from({length:this.h},()=>Array(this.w).fill(1));this.visited=new Set();const st=[[1,1]];this.grid[1][1]=0;while(st.length){const [x,y]=st[st.length-1];const choices=[[2,0],[-2,0],[0,2],[0,-2]].filter(([dx,dy])=>x+dx>0&&y+dy>0&&x+dx<this.w-1&&y+dy<this.h-1&&this.grid[y+dy][x+dx]===1);if(!choices.length){st.pop();continue;}const [dx,dy]=choices[Math.floor(rand(0,choices.length))];this.grid[y+dy/2][x+dx/2]=0;this.grid[y+dy][x+dx]=0;st.push([x+dx,y+dy]);}this.x=1;this.y=1;this.steps=0;this.time=0;this.limit=pressure?pressure.mazeLevelLimit(this.levelNum):70;this.left=this.limit;this.visited.add('1,1');notify('找到右下角的出口 · 本关限时 '+this.limit+' 秒');},
+ key(c){const dirs={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};const d=dirs[c];if(!d)return;const nx=this.x+d[0],ny=this.y+d[1];if(!this.grid[ny]||this.grid[ny][nx]!==0){tone(180);return;}this.x=nx;this.y=ny;this.steps++;this.visited.add(nx+','+ny);if(nx===this.w-2&&ny===this.h-2){const reward=Math.max(80,Math.round(this.left*8));this.totalScore+=reward;points(this.totalScore);tone(810);if(this.levelNum===3){const g=gradeRun({success:true,moves:this.steps,par:240});finish('三关通关！迷宫大师',{moves:this.steps,rank:g.rank,lines:['最后一关剩余 '+Math.max(0,Math.round(this.left))+' 秒']});return;}this.levelNum++;this.create();level('MAZE '+this.levelNum);}},
+ update(dt){this.time+=dt;this.totalTime+=dt;this.left-=dt;if(this.left<=0){this.left=0;const g=gradeRun({success:false});finish('时间耗尽 · 迷宫未突围',{fail:true,rank:g.rank,moves:this.steps,lines:['止步于第 '+this.levelNum+' / 3 关','本关限时 '+this.limit+' 秒']});}},
+ draw(){fill(0,0,W,H,'#0c1428');const s=24,ox=52,oy=42;for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const px=ox+x*s,py=oy+y*s;if(this.grid[y][x]===1){fill(px+1,py+1,s-2,s-2,'#254268',4);fill(px+3,py+2,s-6,3,'#5c83b44d');}else fill(px,py,s,s,this.visited.has(x+','+y)?'#244d69':'#15263b');}fill(ox+(this.w-2)*s+4,oy+(this.h-2)*s+4,s-8,s-8,'#b3f9c0',6);ctx.shadowBlur=22;ctx.shadowColor='#83e9ff';ctx.beginPath();ctx.fillStyle='#78e1ff';ctx.arc(ox+this.x*s+12,oy+this.y*s+12,8,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;text('关卡 '+this.levelNum+'/3',27,22,16,'#c9e6ff');text('倒计时 '+Math.ceil(this.left)+'s',675,22,15,this.left<15?'#ffb9a6':'#c9e6ff');fill(560,38,210,6,'#1e3554',3);fill(560,38,210*clamp(this.left/this.limit,0,1),6,this.left<15?'#ff9d86':'#83e9ff',3);text('步数 '+this.steps,675,481,15,'#c9e6ff');}
 }),
 reversi:()=>({
  init(){this.board=Array(64).fill(0);this.board[3*8+3]=2;this.board[4*8+4]=2;this.board[3*8+4]=1;this.board[4*8+3]=1;this.turn=1;this.aiDelay=0;this.last=null;this.moveCount=0;this.updateScore();},

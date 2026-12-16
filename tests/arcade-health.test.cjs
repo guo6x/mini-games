@@ -18,7 +18,7 @@ test('31 newly rewritten games are distinct, catalogued, and loaded with the rig
 test('all original 57 pages keep legacy shell, and new 3D uses dedicated shell',()=>{
  for(const g of games.filter(g=>g.dimension==='2d')){const page=read(g.file);for(const s of ['id="stage"','id="startBtn"','id="pauseBtn"','id="resetBtn"','aria-label="游戏主画面"'])assert.ok(page.includes(s),g.id+' missing '+s);assert.ok(page.includes('arcade-play.js'));}
 });
-test('all static assets and stage modules exist',()=>{for(const x of ['arcade-home.js','arcade-home.css','arcade-play.js','arcade-play.css','arcade-extra.js','arcade-more.js','arcade-final.js','arcade-completion.js',...Object.keys(newGroups)])assert.ok(fs.existsSync(path.join(root,x)),x);});
+test('all static assets and stage modules exist',()=>{for(const x of ['arcade-home.js','arcade-home.css','arcade-play.js','arcade-play.css','arcade-pressure-core.js','arcade-extra.js','arcade-more.js','arcade-final.js','arcade-completion.js',...Object.keys(newGroups)])assert.ok(fs.existsSync(path.join(root,x)),x);});
 
 test('editorial tiers remain honest for all 59 playable games',()=>{
  const picks=games.filter(g=>g.qualityTier==='candidate');

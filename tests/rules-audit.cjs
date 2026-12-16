@@ -240,6 +240,14 @@ const slidingRun=async page=>{
  assert.equal(v.legal.moves,1,'sliding: a legal slide counts one move');
  assert.equal(v.solved.status,'已完成','sliding: restoring 1..n-1 must finish the puzzle');
  assert.match(v.solved.title,/解谜成功/,'sliding: the completion card must announce the solved board');
+ await page.locator('#resetBtn').click();
+ const clock=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
+  const limit=e.limit,budget=e.left;e.left=0.01;e.update(0.02);
+  return {limit,budget,status:T('statusPill'),title:T('overlayTitle')};});
+ assert.ok(clock.limit>=180,'sliding: the board must ship a real time budget');
+ assert.ok(clock.budget>0,'sliding: the countdown must start from the full budget');
+ assert.equal(clock.status,'已完成','sliding: an expired clock must end the round');
+ assert.match(clock.title,/时间到/,'sliding: the timeout card must report the clock');
 };
 Object.assign(specs,{
 puzzle:{label:'3×3 数字迷阵：非法点击不移动 · 邻格交换合法 · 复原后通关',run:slidingRun},
@@ -315,6 +323,18 @@ sudoku:{label:'正确数字被接受 · 错误数字记入失误 · 补全棋盘
  assert.equal(v.locked.after,v.locked.before,'sudoku: givens must reject any edit');
  assert.equal(v.status,'已完成','sudoku: completing every cell correctly must finish the puzzle');
  assert.match(v.title,/数独通关/,'sudoku: the finish card must announce the solved sudoku');
+ await page.locator('#resetBtn').click();
+ const cap=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
+  const empties=[];for(let y=0;y<9;y++)for(let x=0;x<9;x++)if(!e.lock[y][x])empties.push({x,y});
+  const a=empties[0];e.selected={x:a.x,y:a.y};const before=e.hints;e.hint();
+  const hint={before,left:e.hints,value:e.board[a.y][a.x],expect:e.solution[a.y][a.x]};
+  e.mistakes=e.maxMistakes-1;const b=empties[1];e.selected={x:b.x,y:b.y};const bad=e.solution[b.y][b.x]===1?2:1;e.set(bad);
+  return {hint,max:e.maxMistakes,mistakes:e.mistakes,status:T('statusPill'),title:T('overlayTitle')};});
+ assert.equal(cap.max,5,'sudoku: the board must allow five mistakes before failing');
+ assert.equal(cap.hint.left,cap.hint.before-1,'sudoku: a hint must spend one of the three hints');
+ assert.equal(cap.hint.value,cap.hint.expect,'sudoku: a hint must fill the correct digit');
+ assert.equal(cap.status,'已完成','sudoku: reaching the mistake cap must end the round');
+ assert.match(cap.title,/错误已达上限/,'sudoku: the failure card must report the mistake cap');
 }},
 'sudoku-killer':{label:'笼和错误计数到 5 结束 · 正确填满进入下一题',async run(page){
  const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
@@ -355,6 +375,13 @@ crossword:{label:'正确填满整盘解锁下一题 · 错误字母保留为不�
  assert.notEqual(v.wrong.cell,v.wrong.answer,'crossword: a wrong letter must remain a visible mismatch');
  assert.equal(v.wrong.round,0,'crossword: a mismatch must not unlock the next puzzle');
  assert.equal(v.wrong.score,0,'crossword: a mismatched board scores nothing');
+ await page.locator('#resetBtn').click();
+ const clock=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
+  const limit=e.limit;e.left=0.01;e.update(0.02);
+  return {limit,status:T('statusPill'),title:T('overlayTitle')};});
+ assert.equal(clock.limit,300,'crossword: the round must carry a five minute budget');
+ assert.equal(clock.status,'已完成','crossword: an expired clock must end the round');
+ assert.match(clock.title,/时间到/,'crossword: the timeout card must report the clock');
 }},
 'word-search':{label:'选中已放置单词的首尾加入 found · 非词线不计入',async run(page){
  const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
@@ -512,6 +539,13 @@ tangram:{label:'旋转不一致拒锁 · 旋转一致点中轮廓即归位',asyn
  assert.equal(v.done.placed,0,'tangram: completing the layout resets the placed flags for the next target');
  assert.equal(v.done.round,1,'tangram: all seven pieces must advance to the next tangram target');
  assert.ok(v.done.score>0,'tangram: the HUD must show accumulated tangram score');
+ await page.locator('#resetBtn').click();
+ const clock=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
+  const limit=e.limit;e.left=0.01;e.update(0.02);
+  return {limit,status:T('statusPill'),title:T('overlayTitle')};});
+ assert.equal(clock.limit,150,'tangram: every target must carry a 150 second budget');
+ assert.equal(clock.status,'已完成','tangram: an expired target clock must end the round');
+ assert.match(clock.title,/时间到/,'tangram: the timeout card must report the clock');
 }},
 'jigsaw-puzzle':{label:'错位拼接被拒绝 · 正确位置锁定并完成整幅',async run(page){
  const v=await page.evaluate(()=>{const e=window.__orbitStage.engine;
@@ -530,6 +564,13 @@ tangram:{label:'旋转不一致拒锁 · 旋转一致点中轮廓即归位',asyn
  assert.equal(v.ok.total,130,'jigsaw: each correct piece scores 130');
  assert.equal(v.done.stage,1,'jigsaw: completing all nine pieces must load the next scene');
  assert.equal(v.done.placed,0,'jigsaw: the next scene starts with an empty board');
+ await page.locator('#resetBtn').click();
+ const clock=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
+  const limit=e.limit;e.left=0.01;e.update(0.02);
+  return {limit,status:T('statusPill'),title:T('overlayTitle')};});
+ assert.equal(clock.limit,180,'jigsaw: each scene must carry a three minute budget');
+ assert.equal(clock.status,'已完成','jigsaw: an expired scene clock must end the round');
+ assert.match(clock.title,/时间到/,'jigsaw: the timeout card must report the clock');
 }},
 mahjong:{label:'两侧同牌配对消除 · 被夹住的牌不可选',async run(page){
  const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
@@ -543,6 +584,13 @@ mahjong:{label:'两侧同牌配对消除 · 被夹住的牌不可选',async run(
  assert.equal(v.pair.scoreText,112,'mahjong: the HUD must mirror the mahjong score');
  assert.equal(v.blocked.selected,null,'mahjong: a tile blocked on both sides must not be selectable');
  assert.equal(v.blocked.same,true,'mahjong: a blocked tile must not change the cleared count');
+ await page.locator('#resetBtn').click();
+ const clock=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
+  const limit=e.limit;e.left=0.01;e.update(0.02);
+  return {limit,status:T('statusPill'),title:T('overlayTitle')};});
+ assert.equal(clock.limit,240,'mahjong: the board must carry a four minute budget');
+ assert.equal(clock.status,'已完成','mahjong: the countdown must end an unfinished board');
+ assert.match(clock.title,/时间到/,'mahjong: the timeout card must report the clock');
 }},
 solitaire:{label:'空列只接受 K · 红黑递减叠牌合法 · 翻牌入废牌堆',async run(page){
  const v=await page.evaluate(()=>{const e=window.__orbitStage.engine;
@@ -562,6 +610,13 @@ solitaire:{label:'空列只接受 K · 红黑递减叠牌合法 · 翻牌入废�
  assert.equal(v.legal.col0,0,'solitaire: the moved card must leave its source column');
  assert.equal(v.legal.col1,2,'solitaire: the destination column must hold both cards');
  assert.equal(v.legal.top.r,7,'solitaire: the moved black 7 must sit on top');
+ await page.locator('#resetBtn').click();
+ const dead=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
+  e.cols=[[{s:0,r:13,up:true}],[{s:1,r:13,up:true}],[{s:2,r:13,up:true}],[{s:3,r:13,up:true}],[],[],[]];
+  e.stock=[];e.waste=[];e.founds=[[],[],[],[]];e.pick=null;e.refresh();
+  return {status:T('statusPill'),title:T('overlayTitle')};});
+ assert.equal(dead.status,'已完成','solitaire: a dead board must end the round instead of deadlocking');
+ assert.match(dead.title,/没有可行的移动/,'solitaire: the dead board card must offer a new deal');
 }},
 'math-game':{label:'答对连击加分 · 答错扣分',async run(page){
  const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
@@ -856,16 +911,26 @@ fishing:{label:'张力满百断线 · 收线满百上鱼 · 五条通关',async 
  assert.equal(v.end.status,'已完成','flappy-bird: hitting a pipe must end the flight');
  assert.match(v.end.title,/飞翼碰撞/,'flappy-bird: the loss card must report the wing collision');
 }},
-'maze-runner':{label:'墙阻挡移动 · 抵达出口进入下一关',async run(page){
+'maze-runner':{label:'墙阻挡移动 · 抵达出口进入下一关 · 每关倒计时',async run(page){
  const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
-  const start={x:e.x,y:e.y};e.key('ArrowUp');
+  const start={x:e.x,y:e.y};const first={limit:e.limit,left:e.left};e.key('ArrowUp');
   const wall={x:e.x,y:e.y,start};
   e.grid[e.h-2][e.w-2]=0;e.x=e.w-3;e.y=e.h-2;e.key('ArrowRight');
-  return {wall,win:{level:e.levelNum,score:e.totalScore,levelText:T('levelValue')}};});
+  return {wall,first,win:{level:e.levelNum,score:e.totalScore,left:e.left,limit:e.limit,levelText:T('levelValue')}};});
  assert.deepEqual({x:v.wall.x,y:v.wall.y},{x:v.wall.start.x,y:v.wall.start.y},'maze-runner: a boundary wall must block the move');
+ assert.equal(v.first.limit,70,'maze-runner: the first maze must carry a 70 second countdown');
+ assert.equal(v.first.left,v.first.limit,'maze-runner: the countdown must start at the full budget');
  assert.equal(v.win.level,2,'maze-runner: reaching the exit must load the next maze');
  assert.ok(v.win.score>0,'maze-runner: completing a maze must award a time-based reward');
+ assert.equal(v.win.limit,60,'maze-runner: the second maze must tighten the countdown to 60 seconds');
+ assert.equal(v.win.left,60,'maze-runner: the next maze must restart its own countdown');
  assert.match(v.win.levelText,/MAZE 2/,'maze-runner: the level indicator must advance to maze 2');
+ await page.locator('#resetBtn').click();
+ const clock=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
+  e.left=0.01;e.update(0.02);
+  return {status:T('statusPill'),title:T('overlayTitle')};});
+ assert.equal(clock.status,'已完成','maze-runner: the countdown must end the run');
+ assert.match(clock.title,/时间耗尽/,'maze-runner: the timeout card must report the expired countdown');
 }},
 'snake-ladder':{label:'梯子前进 · 蛇回退 · 到 100 获胜',async run(page){
  const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;

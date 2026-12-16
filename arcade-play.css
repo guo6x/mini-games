@@ -13,6 +13,13 @@
 button:active{transform:scale(.98)}
 .touch-panel button:active{background:#8ee6e9;color:#09162a}
 .live{line-height:1.7;padding-left:12px;border-left:2px solid var(--game-accent)}
+/* Shared settlement panel used by every finished round. */
+.result-stats{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:14px 0 4px;padding:0;text-align:left}
+.result-stats li{display:flex;flex-direction:column;gap:2px;padding:8px 11px;border-radius:10px;background:#0e1f37b8;border:1px solid #7fb4dc33}
+.result-stats span{font-size:11px;letter-spacing:.08em;color:#9dc3e0}
+.result-stats strong{font-size:16px;color:#eaf9ff}
+.overlay-box.is-fail .result-stats strong{color:#ffc9b6}
+@media(max-width:520px){.result-stats{grid-template-columns:1fr 1fr;gap:5px}.result-stats li{padding:6px 8px}.result-stats strong{font-size:14px}}
 #kineticTyping,#crossInput{outline-color:var(--game-accent)}
 @media(max-width:520px){.top-right{gap:4px}.top-right button,.top-right a{padding:8px 6px;font-size:10px}.game-layout{padding-left:10px;padding-right:10px}.stage-wrap{border-radius:15px}.touch-panel{margin-top:13px;gap:7px}.touch-panel button{min-width:49px;min-height:49px;font-size:20px}.game-actions{gap:7px}.game-actions button,.game-actions a{padding:10px 13px}.game-intro h1{font-size:29px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}

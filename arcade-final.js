@@ -2,22 +2,24 @@
 (()=>{
 'use strict';
 window.ORBIT_FINAL_META={
- mahjong:{name:'霓虹麻将消消乐',sub:'成对配牌 · 开放边缘 · 48 张牌挑战',instruction:'只能选择左右至少一侧畅通的牌，点击两张图案一致的开放牌即可消除。用最少操作清空 48 张牌。',hint:'从最外侧开路，优先找同一行的对称牌。',accent:'#adf3d6'},
+ mahjong:{name:'霓虹麻将消消乐',sub:'成对配牌 · 开放边缘 · 4 分钟限时',instruction:'只能选择左右至少一侧畅通的牌，点击两张图案一致的开放牌即可消除。48 张牌需要在 4 分钟内清空，超时按已消除数量结算。',hint:'从最外侧开路，优先找同一行的对称牌。',accent:'#adf3d6'},
  'sudoku-killer':{name:'杀手数独入门',sub:'4×4 数独 · 双格加法 · 三重挑战',instruction:'行、列及2×2宫都必须填1–4且不能重复。虚线笼区域显示两格之和，使用下方数字填写选中格子。',hint:'先观察已给数字与每个笼子的数字和。',accent:'#b2c8ff'},
  'dress-up':{name:'未来造型实验室',sub:'8 个潮流主题 · 三档挑战 · 舞台评分',instruction:'依照每轮的造型主题选择发型、上衣、下装和饰品，再点击“走上舞台”获得评分。达到本轮分数线进入下一主题；可选择 4 / 6 / 8 个主题的档位。',hint:'注意主题描述：霓虹、森林、云端和宇宙各有偏好的搭配。',accent:'#ffc2e4'},
  pinball:{name:'霓虹弹珠竞技',sub:'反弹撞击 · 触发机关 · 三球冲高分',instruction:'方向键左右击打下方两侧拨杆，也可点击弹珠台左下/右下区域。击中霓虹机关得分，避免球落出底部。',hint:'盯紧球接近下方时再拨杆，击中彩色机关得分更快。',accent:'#95aaff'}
 };
 window.ORBIT_FINAL=api=>{
  const {ctx,fill,text,points,level,finish,notify,tone,clamp,rand}=api;
+ const P=window.ORBIT_PRESSURE||null;
+ const grade=(o)=>P?P.gradeRun(o):{rank:'',score:0};
  const circ=(x,y,r,c)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();};
  return {
  mahjong:()=>({
   glyphs:['一','二','三','四','五','六','七','八','九','東','南','中'],
-  init(){this.tiles=Array.from({length:4},()=>Array(12).fill(null));const ids=Array.from({length:24},(_,i)=>i%12).sort(()=>Math.random()-.5);let k=0;for(let r=0;r<4;r++)for(let c=0;c<6;c++){this.tiles[r][c]=ids[k];this.tiles[r][11-c]=ids[k];k++;}this.selected=null;this.removed=0;this.time=0;this.lastMatch=0;this.combo=0;this.score=0;},
+  init(){this.tiles=Array.from({length:4},()=>Array(12).fill(null));const ids=Array.from({length:24},(_,i)=>i%12).sort(()=>Math.random()-.5);let k=0;for(let r=0;r<4;r++)for(let c=0;c<6;c++){this.tiles[r][c]=ids[k];this.tiles[r][11-c]=ids[k];k++;}this.selected=null;this.removed=0;this.time=0;this.lastMatch=0;this.combo=0;this.score=0;this.moves=0;this.limit=(P&&P.pressureFor('mahjong')||{}).time||240;this.left=this.limit;notify('限时 '+(this.limit/60)+' 分钟清空 48 张牌。');},
   free(r,c){if(this.tiles[r][c]===null)return false;return c===0||c===11||this.tiles[r][c-1]===null||this.tiles[r][c+1]===null;},
-  click(px,py){const c=Math.floor((px-62)/56),r=Math.floor((py-92)/79);if(c<0||c>=12||r<0||r>=4)return;if(!this.free(r,c)){notify('这张牌还被两侧挡住');return;}if(!this.selected){this.selected={r,c};return;}const a=this.selected;this.selected=null;if(a.r===r&&a.c===c)return;if(this.tiles[a.r][a.c]!==this.tiles[r][c]){notify('牌面不同，重新寻找配对');tone(180);return;}this.tiles[a.r][a.c]=null;this.tiles[r][c]=null;this.removed+=2;this.combo=this.time-this.lastMatch<6?this.combo+1:1;this.lastMatch=this.time;this.score+=100+this.combo*12;points(this.score);level('CLEAR '+this.removed+'/48');notify('成功消除一对！连击 x'+this.combo);tone(840);if(this.removed===48)finish('48 张麻将全部消除！');},
-  update(dt){this.time+=dt;},
-  draw(){fill(0,0,800,500,'#101d2c');for(let r=0;r<4;r++)for(let c=0;c<12;c++){const v=this.tiles[r][c];if(v===null)continue;const x=62+c*56,y=92+r*79;const selected=this.selected&&this.selected.r===r&&this.selected.c===c,free=this.free(r,c);fill(x+3,y+6,49,68,'#0c1421',9);fill(x,y,49,67,selected?'#fff4ae':free?'#ecf6ef':'#8897aa',9);fill(x+5,y+5,39,57,'#f9fcf2',6);text(this.glyphs[v],x+24,y+29,28,v>8?'#cd6d7e':'#35766f','center');text('✧',x+24,y+51,14,'#9bbaa7','center');if(selected){ctx.strokeStyle='#ffe6a2';ctx.lineWidth=3;ctx.strokeRect(x,y,49,67);ctx.lineWidth=1;}}text('麻将连连看',62,50,25,'#d5fff2');text('剩余 '+(48-this.removed)+' 张',588,50,18,'#b9f2df');text('只能选择两侧未被挡住的牌',75,450,16,'#a0cfc4');text('连击 x'+this.combo,615,450,18,'#c3dafe');}
+  click(px,py){const c=Math.floor((px-62)/56),r=Math.floor((py-92)/79);if(c<0||c>=12||r<0||r>=4)return;if(!this.free(r,c)){notify('这张牌还被两侧挡住');return;}this.moves++;if(!this.selected){this.selected={r,c};return;}const a=this.selected;this.selected=null;if(a.r===r&&a.c===c)return;if(this.tiles[a.r][a.c]!==this.tiles[r][c]){notify('牌面不同，重新寻找配对');tone(180);return;}this.tiles[a.r][a.c]=null;this.tiles[r][c]=null;this.removed+=2;this.combo=this.time-this.lastMatch<6?this.combo+1:1;this.lastMatch=this.time;this.score+=100+this.combo*12;points(this.score);level('CLEAR '+this.removed+'/48');notify('成功消除一对！连击 x'+this.combo);tone(840);if(this.removed===48){const g=grade({success:true,time:this.limit-this.left,limit:this.limit,moves:this.moves,par:(P&&P.pressureFor('mahjong')||{}).parMoves});finish('48 张麻将全部消除！',{moves:this.moves,rank:g.rank,lines:['剩余 '+Math.max(0,Math.round(this.left))+' 秒']});}},
+  update(dt){this.time+=dt;this.left-=dt;if(this.left<=0){this.left=0;const g=grade({success:false});finish('时间到 · 牌局未清空',{fail:true,rank:g.rank,moves:this.moves,lines:['已消除 '+this.removed+' / 48 张牌','得分 '+this.score]});}},
+  draw(){fill(0,0,800,500,'#101d2c');for(let r=0;r<4;r++)for(let c=0;c<12;c++){const v=this.tiles[r][c];if(v===null)continue;const x=62+c*56,y=92+r*79;const selected=this.selected&&this.selected.r===r&&this.selected.c===c,free=this.free(r,c);fill(x+3,y+6,49,68,'#0c1421',9);fill(x,y,49,67,selected?'#fff4ae':free?'#ecf6ef':'#8897aa',9);fill(x+5,y+5,39,57,'#f9fcf2',6);text(this.glyphs[v],x+24,y+29,28,v>8?'#cd6d7e':'#35766f','center');text('✧',x+24,y+51,14,'#9bbaa7','center');if(selected){ctx.strokeStyle='#ffe6a2';ctx.lineWidth=3;ctx.strokeRect(x,y,49,67);ctx.lineWidth=1;}}text('麻将连连看',62,50,25,'#d5fff2');text('剩余 '+(48-this.removed)+' 张',588,50,18,'#b9f2df');text('只能选择两侧未被挡住的牌',75,450,16,'#a0cfc4');text('连击 x'+this.combo,615,450,18,'#c3dafe');text('剩余 '+Math.max(0,Math.ceil(this.left))+' 秒',588,24,15,this.left<30?'#ffb9a6':'#9fd7ce');}
  }),
  'sudoku-killer':()=>({
   pairs:[[0,1],[2,3],[4,8],[5,6],[7,11],[9,10],[12,13],[14,15]],
