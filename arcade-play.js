@@ -25,6 +25,7 @@ Object.assign(map,window.ORBIT_KINETIC_META||{});
 Object.assign(map,window.ORBIT_STRATEGY_META||{});
 Object.assign(map,window.ORBIT_FLAGSHIP_META||{});
 Object.assign(map,window.ORBIT_DUEL_META||{});
+Object.assign(map,window.ORBIT_SURVIVOR_META||{});
 if(!map[MODE])return;
 const meta=map[MODE], keys=new Set();
 let engine,playing=false,paused=false,ended=false,last=0,score=0,best=0,elapsed=0;
@@ -454,6 +455,7 @@ if(window.ORBIT_EXTRA)Object.assign(engines,window.ORBIT_EXTRA({ctx,fill,text,po
 if(window.ORBIT_MORE)Object.assign(engines,window.ORBIT_MORE({ctx,fill,text,points,level,finish,notify,tone,clamp,rand}));
 if(window.ORBIT_FINAL)Object.assign(engines,window.ORBIT_FINAL({ctx,fill,text,points,level,finish,notify,tone,clamp,rand}));
 if(window.ORBIT_DUEL)Object.assign(engines,window.ORBIT_DUEL({ctx,fill,text,points,level,finish,notify,tone,clamp,rand,keys}));
+if(window.ORBIT_SURVIVOR)Object.assign(engines,window.ORBIT_SURVIVOR({ctx,fill,text,points,level,finish,notify,tone,clamp,rand,keys}));
 if(window.ORBIT_COMPLETION)Object.assign(engines,window.ORBIT_COMPLETION({ctx,fill,text,points,level,finish,notify,tone,clamp,rand}));
 if(window.ORBIT_CORTEX)Object.assign(engines,window.ORBIT_CORTEX({ctx,fill,text,points,level,finish,notify,tone,clamp,rand,keys}));
 if(window.ORBIT_KINETIC)Object.assign(engines,window.ORBIT_KINETIC({ctx,fill,text,points,level,finish,notify,tone,clamp,rand,keys}));

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081020"><title>ORBIT ARCADE · PLAY</title><link rel="stylesheet" href="arcade-play.css"><script src="arcade-pressure-core.js" defer></script><script src="arcade-survivor.js" defer></script><script src="arcade-play.js" defer></script>
+</head><body data-game="star-survivor">
+<header class="game-top"><a href="index.html">✳ ORBIT / ARCADE</a><div class="top-right"><button id="soundToggle" type="button" aria-pressed="false">静音</button><button id="helpBtn" type="button">操作帮助</button><a href="index.html#library">全部游戏 ↗</a></div></header>
+<main class="game-layout"><div class="game-intro"><div><div class="eyebrow">PLAY / ROGUELITE SURVIVOR</div><h1 id="gameName"></h1><p id="gameSubtitle"></p></div><span id="statusPill" class="status-pill" role="status">准备就绪</span></div>
+<div class="game-main"><div><div class="stage-wrap"><canvas id="stage" width="800" height="500" aria-label="游戏主画面"></canvas><div class="overlay" id="overlay"><div class="overlay-box"><div id="overlayKicker" class="overlay-kicker">SURVIVE THE ORBIT</div><h2 id="overlayTitle">星火已点燃？</h2><p id="overlayDescription">移动、闪避、自动攻击；每次升级三选一。撑到 5:00 后击败 Boss，生命归零则失败。</p><button class="primary" id="startBtn" type="button">开始生存 →</button></div></div></div>
+<div class="touch-panel" role="group" aria-label="触控操作"></div><p class="tap-hint">左半区拖动移动 · 右半区点击闪避</p>
+<div class="game-actions"><button type="button" id="pauseBtn">暂停</button><button type="button" id="resetBtn" class="cta">重新挑战 ↻</button><a href="index.html">返回大厅</a></div><p class="live" id="liveFeedback" aria-live="polite">准备好了吗？</p></div>
+<aside class="side"><div class="stat-block accent"><label>SURVIVAL SCORE</label><strong id="scoreValue">0</strong></div><div class="stat-block"><label>LEVEL / XP</label><strong id="levelValue">LV 1</strong></div><div class="stat-block"><label>PERSONAL BEST</label><strong id="bestValue">0</strong></div><div class="instructions"><h2>怎么玩？</h2><p id="gameHint"></p></div></aside></div>
+</main><dialog id="helpDialog"><h2>游戏说明</h2><p id="gameInstructions"></p><form method="dialog"><button type="submit">知道了</button></form></dialog></body></html>

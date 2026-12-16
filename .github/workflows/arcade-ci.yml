@@ -21,6 +21,9 @@ jobs:
           node --check arcade-duel.js
           node --test tests/dual-arena.test.cjs
           node --check tests/dual-arena-browser.cjs
+          node --check arcade-survivor.js
+          node --test tests/survivor.test.cjs
+          node --check tests/survivor-browser.cjs
           node --check arcade-more.js
           node --check arcade-extra.js
           node --check arcade-economy-core.js
@@ -67,6 +70,7 @@ jobs:
           node tests/browser-smoke.cjs
           node tests/rules-audit.cjs
           node tests/dual-arena-browser.cjs
+          node tests/survivor-browser.cjs
           node tests/legacy-audit.cjs
           node tests/flagship-modes.cjs
           node tests/vector-playthrough.cjs

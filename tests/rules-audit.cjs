@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 const vmContext={};vm.runInNewContext(fs.readFileSync('games-data.js','utf8')+'\n;globalThis.items=GAMES_DATA;',vmContext);
 const games=Array.from(vmContext.items).filter(g=>g.dimension==='2d');
 const ids=games.map(g=>g.id);
-assert.equal(ids.length,58,'games-data.js must declare exactly 58 (2d) entries, found '+ids.length);
+assert.equal(ids.length,59,'games-data.js must declare exactly 59 (2d) entries, found '+ids.length);
 const near=(a,b,tol=1e-6)=>Math.abs(a-b)<=tol;
 
 const specs={};
@@ -1185,6 +1185,48 @@ pinball:{label:'撞柱加分 · 漏球耗尽三颗球结束',async run(page){
  assert.equal(v.modes.sumo.running,true,'dual-arena: sumo mode must start');
  assert.equal(v.modes.hockey.running,true,'dual-arena: hockey mode must start');
  assert.ok(v.modes.hockey.rink&&v.modes.sumo.ring,'dual-arena: each mode needs its own arena');
+}},
+'star-survivor':{label:'三武器伤害冷却 · 波次与碰撞 · 升级三选一 · Boss 胜负结算 · 双区触控',async run(page){
+ const weapons=await page.evaluate(()=>window.__orbitModes.options.map(o=>o.id));
+ assert.deepEqual(weapons,['pulse','arc','blade'],'star-survivor: three starting weapons');
+ const v=await page.evaluate(()=>{
+  const T=id=>document.getElementById(id).textContent,S=()=>document.getElementById('resultStats')?.textContent||'';
+  const e=window.__orbitStage.engine;
+  const zones=e.touchZones().map(z=>({kind:z.kind,w:z.w,h:z.h,r:z.r,x:z.x}));
+  const startX=e.player.x;e.keys.add('KeyD');e.update(.2);e.keys.clear();const moved=e.player.x-startX;
+  e.pointerDown(7,100,250);e.pointerMove(7,160,250);e.update(.2);const touchMoved=e.player.x>startX;e.pointerUp(7);
+  e.pointerDown(8,690,410);const dashed=e.dashCd>0&&e.invuln>0;e.pointerUp(8);
+  const foe={type:'drifter',x:e.player.x+60,y:e.player.y,r:14,hp:100,maxHp:100,speed:0,dmg:8,xp:3,flash:0,phase:0};
+  e.enemies=[foe];e.weaponTimer=0;e.update(.01);const fired=e.bullets.length;
+  if(e.bullets[0]){e.bullets[0].x=foe.x;e.tickBullets(.01);}
+  const damaged=foe.hp<100;
+  e.gainXp(e.xpNeed);const choosing=e.choosing,choiceCount=e.choices.length,choiceIds=new Set(e.choices.map(c=>c.id)).size;
+  e.choose(0);const upgraded=e.upgrades.length;
+  e.time=299.9;e.update(.2);const boss={spawned:!!e.boss,phase:e.boss?.phase||0};
+  if(e.boss){e.boss.hp=e.boss.maxHp*.6;e.tickBoss(.016);boss.phase2=e.boss.phase;e.boss.hp=0;e.killBoss();}
+  return {zones,moved,touchMoved,dashed,fired,damaged,choosing,choiceCount,choiceIds,upgraded,boss,status:T('statusPill'),title:T('overlayTitle'),desc:T('overlayDescription'),stats:S()};
+ });
+ for(const z of v.zones)assert.ok(z.w>=44&&z.h>=44&&z.r*2>=44,'star-survivor: touch targets must be at least 44px');
+ assert.ok(v.zones[0].x+v.zones[0].w<=v.zones[1].x,'star-survivor: movement and skill zones must not overlap');
+ assert.ok(v.moved>5,'star-survivor: keyboard movement must work');
+ assert.equal(v.touchMoved,true,'star-survivor: virtual joystick must move the character');
+ assert.equal(v.dashed,true,'star-survivor: the skill button must dash and grant invulnerability');
+ assert.equal(v.fired,1,'star-survivor: the weapon must fire on cooldown');
+ assert.equal(v.damaged,true,'star-survivor: bullets must damage enemies');
+ assert.equal(v.choosing,true,'star-survivor: XP must pause for an upgrade');
+ assert.equal(v.choiceCount,3,'star-survivor: level-up must offer three cards');
+ assert.equal(v.choiceIds,3,'star-survivor: the three upgrade cards must be distinct');
+ assert.equal(v.upgraded,1,'star-survivor: the chosen upgrade must apply');
+ assert.equal(v.boss.spawned,true,'star-survivor: the boss must spawn at five minutes');
+ assert.equal(v.boss.phase2,2,'star-survivor: the boss must enter phase two at 60% HP');
+ assert.equal(v.status,'已完成','star-survivor: killing the boss must finish the run');
+ assert.match(v.title,/BOSS 已击破/,'star-survivor: a boss kill must settle as a win');
+ assert.match(v.desc,/存活 /,'star-survivor: settlement must show survival time');
+ assert.match(v.desc,/击杀 /,'star-survivor: settlement must show kills');
+ assert.match(v.desc,/武器 /,'star-survivor: settlement must show the weapon');
+ assert.match(v.desc,/升级组合/,'star-survivor: settlement must show the upgrade combination');
+ assert.match(v.stats,/评级/,'star-survivor: settlement panel must show a rating');
+ assert.match(v.stats,/个人最佳/,'star-survivor: settlement panel must show the best');
 }},
 });
 (async()=>{

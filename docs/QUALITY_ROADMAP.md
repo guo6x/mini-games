@@ -1,10 +1,10 @@
 # ORBIT ARCADE 质量分级与下一代 2D / 3D / 4D 路线
 
-**基准日期：2026-12-16（本地双人批次更新）。分级是根据实现和设计的编辑评估，不代表已经完成 60 款真人通关或获得玩家评分。**
+**基准日期：2026-12-16（Roguelite 生存批次更新）。分级是根据实现和设计的编辑评估，不代表已经完成 61 款真人通关或获得玩家评分。**
 
 ## 一、先做减法而不是盲目加量
 
-60/60 已接入可运行游戏界面，但“可启动”不等于“好玩”。继续保留所有游戏文件和直达 URL，网站只对主游戏库与公开实验室进行分流。
+61/61 已接入可运行游戏界面，但“可启动”不等于“好玩”。继续保留所有游戏文件和直达 URL，网站只对主游戏库与公开实验室进行分流。
 
 - **优先体验候选（13）**：2048、snake、minesweeper、tetris、space-shooter、crossword、tangram、hangman、word-search、nonogram、sokoban、spot-difference、dress-up。这些同时具备 3 档难度（或 3 个手工关卡）、明确的失败状态、完整结算（用时/评级/最佳）与核心规则测试；仍不等于商业精品，也没有真人试玩数据。
 - **基础可玩（34）**：可进入主游戏库，规则可跑通，但模式数量、失败反馈或自动化覆盖还不足以作为候选。
@@ -86,7 +86,7 @@
 
 ### 2026-12 P0 批次：目录决策信息与分级收紧
 - **文案诚实化**：city-builder、dress-up、fishing、geography、jigsaw-puzzle、nonogram、pet-care、pinball、quiz、snake-ladder、sokoban、sudoku-killer 共 12 条占位描述全部按真实规则重写（目标、失败条件、关卡数量、输入方式），并补齐至少 2 个真实标签。全库不再出现“浏览器里的轻量小游戏挑战。”。
-- **卡片决策字段**：`games-data.js` 60 条全部补齐 `levels`、`levelCount`、`modeCount`、`sessionLength`、`controls`、`ending`，首页卡片在描述下展示“关卡 / 时长 / 操作 / 结局”一行，帮助玩家在点击前判断投入成本。字段只描述当前实现，不承诺未完成的模式。
+- **卡片决策字段**：`games-data.js` 61 条全部补齐 `levels`、`levelCount`、`modeCount`、`sessionLength`、`controls`、`ending`，首页卡片在描述下展示“关卡 / 时长 / 操作 / 结局”一行，帮助玩家在点击前判断投入成本。字段只描述当前实现，不承诺未完成的模式。
 - **分级收紧**：候选从 10 降到 5（2048、snake、minesweeper、tetris、space-shooter），standard 从 30 升到 35，lab 仍为 19；`featured` 继续严格等于 `qualityTier==='candidate'`，首页仍是 59 个入口。
 - **候选门槛自动化**：`tests/arcade-health.test.cjs` 新增断言，要求候选恰好 5 个、每个满足 `modeCount>=2 || levelCount>=3`、`ending==='有失败结局'` 且 `rulesTest` 指向存在的测试文件；同时检查 59 条都不含占位文案、描述长度 >= 12、标签 >= 2、六个决策字段类型正确、ending 取值只能是有/无失败结局。
 - **记忆配对差异化**：`card-memory` 保持 8 组、不计时，定位“步数最优”；`memory-game` 保持 10 组、95 秒限时，并新增每 25 秒“星尘遮蔽”1.5 秒的真实压力机制，定位“限时干扰”。两者仍共用 `pairFactory`，因此 `memory-game` 继续留在实验室，等待真人验证其干扰强度是否合适。
@@ -163,3 +163,17 @@
 - **计数同步**：candidate 13→14，standard 34，lab 12，共 60；主游戏库 47→48，`featured` 仍严格等于 candidate。
 - **验证**：新增 `tests/dual-arena.test.cjs`（三模式碰撞/得分/胜负、2:0 与 2:1、双区 44px 触控）与 `tests/dual-arena-browser.cjs`（三视口可玩、键盘与双区触控移动、触控完成一局）；`node --test tests/*.test.cjs` 166 项通过；`browser-smoke` 58 个 2D 入口三视口通过；`rules-audit` 58 个 2D 入口规则断言通过。
 - **未完成/风险**：本地对战没有 AI 对手，单人无法练习；坦克自动射击降低了操作上限；三张场地没有机关或障碍物；尚未做真人双人平衡与手机同时多点触控的真机验证。
+
+### 2026-12 新增：轻 Roguelite 生存
+- **入口**：`star-survivor` / **星火协议 · ORBIT SURVIVOR**，独立 `arcade-survivor.js` 引擎，未改动 NEBULA 内核，`space-shooter` 回归保持全绿。
+- **单局结构**：固定 5:00 生存倒计时，到点生成 Boss「轨道吞噬者」；击败 Boss 为胜利，生命归零为失败。没有后端、联机、真实音频素材或外部依赖。
+- **三武器**：脉冲手枪（稳定单发，0.42s / 12 伤害）、电弧线圈（0.95s，三目标连锁，9 伤害）、回旋刃（1.15s，20 伤害，可穿透）；
+- **三敌群**：漂泊者（32 HP / 55 速 / 8 伤害）、疾刺（35 秒后解锁，18 HP / 112 速）、重壳（95 秒后解锁，92 HP / 15 伤害）；波次间隔从 1.55s 收紧到 0.55s；
+- **Boss**：960 HP，66% / 33% 进入二、三阶段，弹幕数量与移动速度递增；
+- **成长**：击杀掉落经验，升级时暂停并从 10 项强化中随机三选一（伤害、冷却、移速、生命、拾取、闪避、分裂、穿透、护甲、经验）；
+- **输入**：WASD / 方向键移动，空格或 Shift 闪避（短暂无敌）；手机左半区虚拟摇杆移动、右半区闪避键，移动区与技能区均 ≥44px，横屏优先、竖屏旋转提示；
+- **结算**：存活时间、击杀数、等级、武器、升级组合、Boss 阶段、评级与个人最佳；失败标记 D 评级；
+- **分级**：达到 candidate 门槛（3 种起始武器、3 敌群 + Boss、真实失败态、完整结算、键盘与双区触控、专用规则测试），标为 **candidate**；
+- **计数同步**：candidate 14→15，standard 34，lab 12，共 61；主游戏库 48→49，`featured` 仍严格等于 candidate；
+- **验证**：新增 `tests/survivor.test.cjs` 与 `tests/survivor-browser.cjs`；`node --test tests/*.test.cjs` 174 项通过；`browser-smoke` 59 个 2D 入口三视口通过；`rules-audit` 59 个 2D 入口规则断言通过；
+- **未完成/风险**：只有 1 名角色、3 把武器与 1 个 Boss，构筑深度有限；尚未经过真人平衡与 5 分钟完整对局试玩；Boss 弹幕和近战碰撞的难度曲线仍是编辑设定。

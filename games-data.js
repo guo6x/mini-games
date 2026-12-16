@@ -1555,5 +1555,32 @@ const GAMES_DATA = [
     "qualityTier": "candidate",
     "rulesTest": "tests/dual-arena.test.cjs",
     "dimension": "2d"
+  },
+  {
+    "id": "star-survivor",
+    "name": "星火协议 · ORBIT SURVIVOR",
+    "icon": "🔥",
+    "category": "action",
+    "difficulty": "hard",
+    "description": "5 分钟轻 Roguelite 生存：三选一起始武器、三类敌群与一个 Boss，升级三选一，移动闪避并自动攻击，撑到 5:00 击败 Boss。",
+    "tags": [
+      "Roguelite",
+      "生存",
+      "局内升级"
+    ],
+    "levels": "3 种起始武器 · 3 类敌人 · 1 个 Boss",
+    "levelCount": 3,
+    "modeCount": 3,
+    "sessionLength": "5–7 分钟",
+    "controls": "WASD / 方向键移动 · 空格闪避 · 左半区摇杆 + 右半区闪避键",
+    "ending": "有失败结局",
+    "file": "star-survivor.html",
+    "featured": true,
+    "status": "playable",
+    "revamped": true,
+    "edition": "unified-v3",
+    "qualityTier": "candidate",
+    "rulesTest": "tests/survivor.test.cjs",
+    "dimension": "2d"
   }
 ];
