@@ -20,6 +20,12 @@ jobs:
           node --check arcade-final.js
           node --check arcade-more.js
           node --check arcade-extra.js
+          node --check arcade-economy-core.js
+          node --check arcade-pressure-core.js
+          node --test tests/economy-core.test.cjs
+          node --test tests/pressure.test.cjs
+          node --check music-rhythm-core.js
+          node --test tests/music-rhythm.test.cjs
           for f in content/*.js; do node --check "$f"; done
           node --test tests/content-packs.test.cjs
           node --test tests/word-chain-relations.test.cjs

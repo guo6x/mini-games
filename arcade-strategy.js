@@ -3,7 +3,7 @@
 window.ORBIT_STRATEGY_META={
  checkers:{name:'星盘跳棋',sub:'国际跳棋式棋盘 · 强制吃子 · 对战电脑',instruction:'你执红棋，点击棋子和目标位置。斜向前移动、跨越敌方棋子吃子；吃子可连跳，抵达底线升王。',hint:'有吃子机会时必须优先吃子，王可以双向移动。',accent:'#ffbdad'},
  cooking:{name:'星际料理实验室',sub:'20 道菜谱 · 三档订单量 · 限时交付',instruction:'阅读订单后从食材库选出三种所需食材，按“制作”提交。每局从 20 道菜谱中随机抽取订单；正确制作加分，不符合配方扣时间。',hint:'订单中显示全部三个食材，先选齐再制作。',accent:'#ffca97'},
- farm:{name:'空间农场经营',sub:'种植浇水 · 收获出售 · 资源循环',instruction:'选择工具，再点击土地：种植需要种子，浇水使作物成熟，成熟后用收获工具采集，再出售换取资金。',hint:'先种满一排，再批量浇水与收获。达到 550 资金通关。',accent:'#a6f5b9'},
+ farm:{name:'空间农场经营',sub:'作物周期 · 价格波动 · 多品订单',instruction:'左侧选择作物后，用下方工具播种、浇水、收获。作物 4～15 秒成熟，成熟后收获进仓库；出售换现金，或按订单要求交付赚取更高报酬。完成 3 份订单并累计 1100 资金即通关，误期订单会拉低市价。',hint:'批量出售会压低价格；留一部分货等高价，或优先交付多品订单。',accent:'#a6f5b9'},
  gomoku:{name:'五子星阵',sub:'15×15 · 单人对弈智能对手 · 连五获胜',instruction:'你执青色棋子，点击棋盘交点落子，连成五子即获胜；电脑会阻挡即将成型的棋线。',hint:'用开放三连与双向进攻形成难以阻挡的威胁。',accent:'#96e9e5'},
  'tic-tac-toe':{name:'三连星棋',sub:'九宫棋盘 · 三种难度 · 连续对局',instruction:'你执 X，点击空格落子。电脑会尝试占领三子直线；按空格切换普通/专家难度。',hint:'先占据中心或角落，再制造双线威胁。',accent:'#b6b1ff'},
  'word-chain':{name:'成语星链',sub:'5 条成语链 · 三档长度 · 干扰项同音/形近',instruction:'选出与当前成语最后一个字相接的四字成语；不能重复使用已选词。干扰项会故意使用同音字、形近字或同首字，错选会扣除生命。',hint:'检查上一个成语的最后一个字，以及新成语的第一个字。',accent:'#f3d099'}
@@ -35,11 +35,91 @@ window.ORBIT_STRATEGY=api=>{
   draw(){bg('星际料理实验室','完成 '+this.stage+' / '+this.count+' 份订单 · 剩余 '+Math.ceil(this.time)+' 秒');R(157,95,486,125,'#263d60',19);T(this.order.name,400,135,31,'#ffe2a8');T('配方：'+this.order.items.join(' + '),400,191,22,'#a9eac9');for(let i=0;i<this.ingredients.length;i++){const x=57+i%6*118,y=246+Math.floor(i/6)*82,item=this.ingredients[i];drawBtn(item,x,y,108,68,this.selected.includes(item)?'#3e796e':'#2c4a70');}drawBtn('制作 / 交付',250,420,300,50,'#3a7773');}
  }),
  farm:()=>({
-  init(){this.plots=Array.from({length:24},()=>({state:0,age:0,water:false}));this.tool='seed';this.seeds=12;this.harvest=0;this.cash=100;this.time=0;this.total=0;this.actions=0;level('CASH 100 / 550');notify('工具：播种（种子）→ 浇水 → 收获 → 出售。');},
-  click(x,y){const tools=['seed','water','harvest','sell','buy'];for(let i=0;i<5;i++)if(hit(x,y,69+i*142,418,126,58)){this.tool=tools[i];if(this.tool==='sell'){if(this.harvest){this.cash+=this.harvest*55;this.harvest=0;this.updateScore();tone(820);}else notify('仓库没有作物可以出售');}if(this.tool==='buy'){if(this.cash>=45){this.cash-=45;this.seeds+=6;this.updateScore();tone(490);}else notify('资金不足以购买种子');}return;}const sx=114,sy=93,w=91,h=50,gx=9,gy=7;const cx=Math.floor((x-sx)/(w+gx)),cy=Math.floor((y-sy)/(h+gy)),idx=cy*6+cx;if(cx<0||cy<0||cx>=6||cy>=4||!hit(x,y,sx+cx*(w+gx),sy+cy*(h+gy),w,h))return;const p=this.plots[idx];if(this.tool==='seed'){if(p.state!==0){notify('这块地已有作物');return;}if(this.seeds<=0){notify('种子不足，需要购买');return;}this.seeds--;p.state=1;p.age=0;p.water=false;tone(460);}else if(this.tool==='water'){if(p.state!==1){notify('只有刚播种的土地需要浇水');return;}p.water=true;tone(500);}else if(this.tool==='harvest'){if(p.state!==2){notify('还没成熟，先浇水等待生长');return;}p.state=0;p.water=false;this.harvest++;this.total+=35;points(this.total);tone(670);}this.actions++;this.updateScore();},
-  updateScore(){level('CASH '+this.cash+' / 550');if(this.cash>=550)finish('空间农场经营成功 · 资金 '+this.cash);},
-  update(dt){this.time+=dt;for(const p of this.plots)if(p.state===1&&p.water){p.age+=dt;if(p.age>=4.5){p.state=2;tone(540);}}},
-  draw(){bg('空间农场经营','资金 '+this.cash+' / 550 · 种子 '+this.seeds+' · 仓库 '+this.harvest+' · '+Math.floor(this.time)+' 秒');const glyph=['·','🌱','🌽'];for(let i=0;i<24;i++){const x=114+i%6*100,y=93+Math.floor(i/6)*57,p=this.plots[i];R(x,y,91,50,p.state===2?'#466b45':p.state===1?'#514b3b':'#273f4b',8);T(glyph[p.state],x+45,y+25,25);}const tools=[['🌱 播种','seed'],['💧 浇水','water'],['🌽 收获','harvest'],['💰 出售','sell'],['🧺 买种','buy']];tools.forEach(([label,id],i)=>drawBtn(label,69+i*142,418,126,58,this.tool===id?'#3f7c70':'#2a4866'));}
+  init(){const eco=window.ORBIT_ECONOMY;this.model=eco.createFarm({seed:Math.floor(Math.random()*1e9)});this.s=this.model.state;this.crops=eco.FARM_CROPS;this.rules=eco.FARM_RULES;this.tool='seed';this.crop='bean';this.actions=0;this.reported=false;level('资金 '+this.s.cash+' / '+this.s.target);notify('先播种，再浇水；成熟后收获，完成 3 份订单并攒够资金。');},
+  orderLabel(order){return order.items.map(it=>{const crop=this.crops.find(c=>c.id===it.crop);return crop.icon+it.qty;}).join(' ');},
+  click(x,y){
+   if(this.s.status!=='playing')return;
+   if(y>=434){
+    const i=Math.floor((x-206)/112);
+    if(i>=0&&i<5){this.tool=['seed','water','harvest','sell','buy'][i];if(this.tool==='sell')this.sellAll();if(this.tool==='buy')this.buySeed();}
+    return;
+   }
+   if(y>=342){const i=Math.floor((x-206)/196);if(i>=0&&i<3)this.deliver(i);return;}
+   if(x<200&&y>=190&&y<=312){
+    const i=Math.floor((y-190)/30);
+    if(i>=0&&i<4){this.crop=this.crops[i].id;notify('已选择 '+this.crops[i].name+' 种子');}
+    return;
+   }
+   const col=Math.floor((x-206)/98),row=Math.floor((y-88)/60);
+   if(col<0||col>5||row<0||row>3)return;
+   const px=206+col*98,py=88+row*60;
+   if(x<px||x>px+92||y<py||y>py+54)return;
+   const idx=row*6+col;
+   if(this.tool==='seed'){const r=this.model.plant(idx,this.crop);if(r.ok){this.actions++;tone(470);}else notify(r.reason);}
+   else if(this.tool==='water'){const r=this.model.water(idx);if(r.ok){this.actions++;tone(520);}else notify(r.reason);}
+   else if(this.tool==='harvest'){const r=this.model.harvest(idx);if(r.ok){this.actions++;tone(700);notify('收获 '+this.crops.find(c=>c.id===r.crop).name);}else notify(r.reason);}
+   else notify('先在下方选择操作工具');
+  },
+  sellAll(){const r=this.model.sell();if(r.ok){this.actions++;tone(840);notify('售出 '+r.units+' 个作物，收入 '+r.gross);}else notify(r.reason);},
+  buySeed(){const r=this.model.buy(this.crop);if(r.ok){this.actions++;tone(500);notify('购买 '+this.crops.find(c=>c.id===this.crop).name+' 种子');}else notify(r.reason);},
+  deliver(i){const r=this.model.deliver(i);if(r.ok){this.actions++;tone(900);notify('订单完成，收入 '+r.pay);}else notify(r.reason);},
+  settle(){
+   if(this.s.status==='playing'||this.reported)return;
+   this.reported=true;
+   const won=this.s.status==='won';
+   const pressure=window.ORBIT_PRESSURE;
+   const grade=pressure?pressure.gradeRun({success:won,time:this.s.time,limit:this.rules.duration,moves:this.actions,par:40}):{rank:''};
+   finish(this.s.reason,{fail:!won,rank:grade.rank,best:this.model.score(),moves:this.actions,lines:['资金 ¥'+Math.floor(this.s.cash)+' / '+this.s.target,'完成订单 '+this.s.delivered+' / '+this.rules.ordersNeeded,'错过订单 '+this.s.missed+' 次']});
+  },
+  update(dt){if(this.s.status!=='playing'){this.settle();return;}this.model.tick(dt);points(this.model.score());level('资金 '+Math.floor(this.s.cash)+' / '+this.s.target);this.settle();},
+  draw(){
+   const s=this.s;
+   bg('空间农场经营','资金 '+Math.floor(s.cash)+' / '+s.target+' · 订单 '+s.delivered+'/'+this.rules.ordersNeeded+' · DAY '+s.day+' · 剩余 '+Math.max(0,Math.ceil(this.rules.duration-s.time))+'s');
+   text('资金 ¥'+Math.floor(s.cash),12,100,16,'#ffe2a8');
+   text('目标 ¥'+s.target,12,124,12,'#cfe4ef');
+   text('订单 '+s.delivered+' / '+this.rules.ordersNeeded,12,146,12,'#a9efc9');
+   text('错过订单 '+s.missed+' 次 · 市价 -'+Math.round(s.missed*6)+'%',12,168,11,'#e7b3b3');
+   this.crops.forEach((crop,i)=>{
+    const y=204+i*30,price=this.model.price(crop.id),trend=this.model.trend(crop.id);
+    if(crop.id===this.crop)fill(8,y-13,184,26,'#2c5464',8);
+    text(crop.icon,16,y,15,'#e8fbff');
+    text(crop.name,38,y,13,'#d8effa');
+    text('¥'+price,132,y,14,'#ffe2a8');
+    text(trend>=0?'▲':'▼',166,y,11,trend>=0?'#8ef5b7':'#ff9c9c');
+    text('x'+s.seeds[crop.id],188,y,11,'#9fc4d8','right');
+   });
+   text('仓库 '+this.crops.map(c=>c.icon+s.storage[c.id]).join(' '),12,326,12,'#c9e6f5');
+   text('批量出售会压低市价，',12,352,11,'#9dc2d6');
+   text('留货等高价或交订单更稳。',12,372,11,'#9dc2d6');
+   text('作物周期 4/7/10/15 秒。',12,392,11,'#9dc2d6');
+   for(let i=0;i<24;i++){
+    const col=i%6,row=Math.floor(i/6),px=206+col*98,py=88+row*60,plot=s.plots[i];
+    fill(px,py,92,54,plot.ready?'#4a7747':plot.crop?'#3a5140':'#223b47',9);
+    if(!plot.crop){text('+',px+46,py+27,16,'#4f7488','center');continue;}
+    const crop=this.crops.find(c=>c.id===plot.crop);
+    text(crop.icon,px+46,py+23,24,'#eafcff','center');
+    const ratio=plot.ready?1:Math.min(1,plot.grow/crop.grow);
+    fill(px+10,py+42,72,6,'#16232b',3);
+    fill(px+10,py+42,72*ratio,6,plot.ready?'#9df7a8':'#73b8d8',3);
+    if(!plot.water&&!plot.ready)text('💧',px+80,py+12,12,'#8fdfff','center');
+   }
+   s.orders.forEach((order,i)=>{
+    const x=206+i*196,y=342;
+    fill(x,y,186,82,'#223c51',10);
+    text('订单 '+(i+1),x+12,y+18,13,'#b8d9ea');
+    text(this.orderLabel(order),x+12,y+44,17,'#e9fbff');
+    text('¥'+order.pay,x+12,y+68,15,'#ffe2a8');
+    text('剩 '+(order.expires-s.day)+' 天',x+172,y+68,11,'#9db9cb','right');
+   });
+   const tools=[['🌱','播种'],['💧','浇水'],['🌽','收获'],['💰','出售'],['🧺','买种']];
+   const ids=['seed','water','harvest','sell','buy'];
+   tools.forEach((tool,i)=>{
+    const x=206+i*112,y=434;
+    fill(x,y,106,54,this.tool===ids[i]?'#3f7c70':'#284a63',10);
+    text(tool[0],x+24,y+27,20,'#eafcff','center');
+    text(tool[1],x+70,y+27,14,'#eafcff','center');
+   });
+  }
  }),
  gomoku:()=>({
   init(){this.board=Array.from({length:15},()=>Array(15).fill(0));this.last=null;this.moves=0;this.turn='you';level('YOU / FIRST');notify('五子连线获胜。电脑会检查你的四连和三连。');},
