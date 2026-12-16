@@ -30,7 +30,7 @@ const contentFiles={
 test('tier review keeps the 13 content games at their evidence-backed levels',()=>{
  const counts={candidate:0,standard:0,lab:0};
  for(const g of games)counts[g.qualityTier]++;
- assert.deepEqual(counts,{candidate:13,standard:34,lab:12},'the catalogue must match the reviewed split');
+ assert.deepEqual(counts,{candidate:14,standard:34,lab:12},'the catalogue must match the reviewed split');
  for(const [id,tier] of Object.entries(review)){
   const g=games.find(x=>x.id===id);
   assert.ok(g,id+' is missing from the catalogue');
@@ -39,7 +39,7 @@ test('tier review keeps the 13 content games at their evidence-backed levels',()
   if(tier==='lab')assert.ok(g.qualityNote&&g.qualityNote.length>8,id+' lab entry keeps its limitation note');
  }
  const picks=games.filter(g=>g.qualityTier==='candidate').map(g=>g.id).sort();
- assert.deepEqual(picks,['2048','crossword','dress-up','hangman','minesweeper','nonogram','snake','sokoban','space-shooter','spot-difference','tangram','tetris','word-search'],'only the reviewed editorial candidates');
+ assert.deepEqual(picks,['2048','crossword','dress-up','dual-arena','hangman','minesweeper','nonogram','snake','sokoban','space-shooter','spot-difference','tangram','tetris','word-search'],'only the reviewed editorial candidates');
 });
 test('every promoted game meets the objective promotion gates',()=>{
  for(const id of upgraded){

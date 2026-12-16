@@ -1528,5 +1528,32 @@ const GAMES_DATA = [
     "qualityTier": "lab",
     "qualityNote": "四维离散迷宫技术原型；五关算法可解，尚未经过真人试玩和移动端手感评估",
     "dimension": "4d"
+  },
+  {
+    "id": "dual-arena",
+    "name": "双轨对决 · ORBIT VERSUS",
+    "icon": "🆚",
+    "category": "casual",
+    "difficulty": "medium",
+    "description": "本地双人同屏对战：坦克对决、相扑推挤、空气曲棍球三选一，WASD 与方向键或左右分区触控，先赢两局者获胜。",
+    "tags": [
+      "本地双人",
+      "同屏对战",
+      "三局两胜"
+    ],
+    "levels": "3 种模式 · 每模式 1 张场地",
+    "levelCount": 3,
+    "modeCount": 3,
+    "sessionLength": "2–4 分钟",
+    "controls": "P1 WASD · P2 方向键 · 左右分区触控",
+    "ending": "有失败结局",
+    "file": "dual-arena.html",
+    "featured": true,
+    "status": "playable",
+    "revamped": true,
+    "edition": "unified-v3",
+    "qualityTier": "candidate",
+    "rulesTest": "tests/dual-arena.test.cjs",
+    "dimension": "2d"
   }
 ];

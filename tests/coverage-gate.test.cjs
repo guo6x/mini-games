@@ -6,7 +6,7 @@ const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
 test('every 2D entry has an explicit rules-audit spec and a mobile smoke loop',()=>{
- assert.equal(ids.length,57);
+ assert.equal(ids.length,58);
  const audit=read('tests/rules-audit.cjs');
  for(const id of ids){
   const re=new RegExp("(?:'|\")?"+esc(id)+"(?:'|\")?\\s*:\\s*\\{\\s*label:",'m');

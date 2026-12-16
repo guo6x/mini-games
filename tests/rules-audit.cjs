@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 const vmContext={};vm.runInNewContext(fs.readFileSync('games-data.js','utf8')+'\n;globalThis.items=GAMES_DATA;',vmContext);
 const games=Array.from(vmContext.items).filter(g=>g.dimension==='2d');
 const ids=games.map(g=>g.id);
-assert.equal(ids.length,57,'games-data.js must declare exactly 57 (2d) entries, found '+ids.length);
+assert.equal(ids.length,58,'games-data.js must declare exactly 58 (2d) entries, found '+ids.length);
 const near=(a,b,tol=1e-6)=>Math.abs(a-b)<=tol;
 
 const specs={};
@@ -1152,6 +1152,39 @@ pinball:{label:'撞柱加分 · 漏球耗尽三颗球结束',async run(page){
  assert.equal(v.end.balls,0,'pinball: a ball below the table must consume the last ball');
  assert.equal(v.end.status,'已完成','pinball: losing the last ball must finish the run');
  assert.match(v.end.title,/弹珠挑战结束/,'pinball: the finish card must report the pinball result');
+}},
+'dual-arena':{label:'坦克/相扑/曲棍球三模式 · 双人键盘与双区触控 · 三局两胜结算',async run(page){
+ const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const S=()=>document.getElementById('resultStats')?.textContent||'';const e=window.__orbitStage.engine;
+  const zones=e.touchZones().map(z=>({player:z.player,w:z.w,h:z.h,r:z.joystick.r,x:z.x}));
+  const p1=e.p1.x,p2=e.p2.x;e.keys.add('KeyD');e.keys.add('ArrowLeft');e.update(0.2);e.keys.clear();
+  const keyboard={p1:e.p1.x-p1,p2:p2-e.p2.x};
+  e.touchStart(11,100,250);e.touchMove(11,160,250);e.touchStart(12,700,250);e.touchMove(12,640,250);
+  const touch={d1:e.touchDir[0].x,d2:e.touchDir[1].x};
+  e.update(0.2);const touchMove={p1:e.p1.x>p1,p2:e.p2.x<p2};e.touchEnd(11);e.touchEnd(12);
+  const strike=()=>{e.p2.hp=1;e.bullets.push({x:e.p2.x-30,y:e.p2.y,vx:330,owner:1});e.update(0.05);};
+  strike();const round1={wins:[...e.roundWins],score:e.score,level:T('levelValue')};
+  e.update(1.3);strike();
+  const end={status:T('statusPill'),title:T('overlayTitle'),desc:T('overlayDescription'),stats:S()};
+  const modes={};for(const m of ['sumo','hockey']){e.mode=m;e.init();modes[m]={running:e.running,round:e.round,ring:!!e.ring,rink:!!e.rink};}
+  return {zones,keyboard,touch,touchMove,round1,end,modes};});
+ assert.equal(v.zones.length,2,'dual-arena: two split touch zones');
+ for(const z of v.zones){assert.ok(z.w>=44&&z.h>=44,'dual-arena: each half must be at least 44px');assert.ok(z.r*2>=44,'dual-arena: joystick must be at least 44px');}
+ assert.ok(v.zones[0].x+v.zones[0].w<=v.zones[1].x,'dual-arena: the touch zones must not overlap');
+ assert.ok(v.keyboard.p1>5&&v.keyboard.p2>5,'dual-arena: WASD and arrows must move both players');
+ assert.ok(v.touch.d1>0.9&&v.touch.d2<-0.9,'dual-arena: left/right drags must steer the right player');
+ assert.ok(v.touchMove.p1&&v.touchMove.p2,'dual-arena: simultaneous touches must move both players');
+ assert.equal(v.round1.wins[0],1,'dual-arena: destroying the tank must win the round');
+ assert.ok(v.round1.score>=120,'dual-arena: hits and rounds must score');
+ assert.match(v.round1.level,/P1 1 : 0 P2/,'dual-arena: the round score must update');
+ assert.equal(v.end.status,'已完成','dual-arena: two round wins must finish the match');
+ assert.match(v.end.title,/P1 获胜 2 : 0/,'dual-arena: the settlement must report the 2:0 score');
+ assert.match(v.end.desc,/局分 P1 2 : 0 P2/,'dual-arena: the settlement must list the round score');
+ assert.match(v.end.desc,/共用时/,'dual-arena: the settlement must show elapsed time');
+ assert.match(v.end.stats,/评级/,'dual-arena: the settlement panel must show a rating');
+ assert.match(v.end.stats,/个人最佳/,'dual-arena: the settlement panel must show the mode best');
+ assert.equal(v.modes.sumo.running,true,'dual-arena: sumo mode must start');
+ assert.equal(v.modes.hockey.running,true,'dual-arena: hockey mode must start');
+ assert.ok(v.modes.hockey.rink&&v.modes.sumo.ring,'dual-arena: each mode needs its own arena');
 }},
 });
 (async()=>{

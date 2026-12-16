@@ -1,21 +1,21 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const vmContext={};vm.runInNewContext(fs.readFileSync('games-data.js','utf8')+'\n;globalThis.items=GAMES_DATA;',vmContext);const games=Array.from(vmContext.items);const legacy=games.filter(g=>g.dimension==='2d');
-const TAP_ONLY=['chess','gomoku','reversi','match3','mahjong','nonogram','word-search','jigsaw-puzzle','dress-up','hangman','checkers','tower-defense','spot-difference','cooking','farm','color-match','card-memory','memory-game','number-memory','quiz','geography','bubble-shooter','city-builder','fishing','pet-care','sudoku-killer','typing-game','math-game'];
+const TAP_ONLY=['chess','gomoku','reversi','match3','mahjong','nonogram','word-search','jigsaw-puzzle','dress-up','hangman','checkers','tower-defense','spot-difference','cooking','farm','color-match','card-memory','memory-game','number-memory','quiz','geography','bubble-shooter','city-builder','fishing','pet-care','sudoku-killer','typing-game','math-game','dual-arena'];
 (async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']});const errors=[];
 try{
  const desktop=await browser.newPage({viewport:{width:1440,height:960}});
  desktop.on('pageerror',e=>errors.push('desktop: '+e.message));
  await desktop.goto('http://127.0.0.1:4173/index.html',{waitUntil:'domcontentloaded'});
  
- assert.equal(await desktop.locator('.game-card').count(),47,'Main catalog must avoid showing laboratory games');
+ assert.equal(await desktop.locator('.game-card').count(),48,'Main catalog must avoid showing laboratory games');
  await desktop.locator('[data-view="lab"]').click();
  assert.equal(await desktop.locator('.game-card').count(),12,'12 lab games must remain reachable');
  assert.equal(await desktop.locator('.quality-note').count(),12,'Each lab game should declare its limitations');
  await desktop.locator('[data-view="all"]').click();
- assert.equal(await desktop.locator('.game-card').count(),59,'All 59 games remain browseable');
+ assert.equal(await desktop.locator('.game-card').count(),60,'All 60 games remain browseable');
  await desktop.locator('[data-view="playable"]').click();
 
- assert.equal(await desktop.locator('canvas.game-poster').count(),47,'Curated homepage posters should render');
+ assert.equal(await desktop.locator('canvas.game-poster').count(),48,'Curated homepage posters should render');
  const posterPixels=await desktop.locator('canvas.game-poster').first().evaluate(c=>{const d=c.getContext('2d').getImageData(15,20,1,1).data;return d[3]});
  assert.ok(posterPixels>0,'Poster canvas must actually draw pixels');
  await desktop.locator('#gameSearch').fill('赛车');assert.equal(await desktop.locator('.game-card').count(),1);
@@ -158,5 +158,5 @@ try{
  const overflow3d=await mobile.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
  assert.ok(overflow3d<=20,'3D mobile horizontal overflow: '+overflow3d);
   assert.deepEqual(errors,[],'Runtime JS errors: '+errors.join('\n'));
- console.log('57 legacy + 1 WebGL 3D desktop/portrait/landscape smoke passed');
+ console.log('58 legacy + 1 WebGL 3D desktop/portrait/landscape smoke passed');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

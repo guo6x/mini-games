@@ -18,6 +18,9 @@ jobs:
           node --check arcade-strategy.js
           node --check arcade-completion.js
           node --check arcade-final.js
+          node --check arcade-duel.js
+          node --test tests/dual-arena.test.cjs
+          node --check tests/dual-arena-browser.cjs
           node --check arcade-more.js
           node --check arcade-extra.js
           node --check arcade-economy-core.js
@@ -63,6 +66,7 @@ jobs:
           sleep 2
           node tests/browser-smoke.cjs
           node tests/rules-audit.cjs
+          node tests/dual-arena-browser.cjs
           node tests/legacy-audit.cjs
           node tests/flagship-modes.cjs
           node tests/vector-playthrough.cjs
