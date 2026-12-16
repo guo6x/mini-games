@@ -253,9 +253,9 @@ const GAMES_DATA = [
     "status": "playable",
     "revamped": true,
     "edition": "unified-v3",
-    "qualityTier": "lab",
-    "dimension": "2d",
-    "qualityNote": "菜谱已扩至 20 道并按订单量分档，仍缺少烹饪过程与食材反馈动画"
+    "qualityTier": "standard",
+    "qualityNote": "20 菜谱三档订单与限时；仍缺多步骤制作与食材反馈，暂不列候选",
+    "dimension": "2d"
   },
   {
     "id": "crossword",
@@ -275,14 +275,14 @@ const GAMES_DATA = [
     "sessionLength": "4–6 分钟",
     "controls": "键盘字母 / 触控输入",
     "ending": "有失败结局",
+    "rulesTest": "tests/content-packs.test.cjs",
     "file": "crossword.html",
-    "featured": false,
+    "featured": true,
     "status": "playable",
     "revamped": true,
     "edition": "unified-v2",
-    "qualityTier": "standard",
-    "dimension": "2d",
-    "qualityNote": "已覆盖 4×4、5×5、6×6 三种尺寸并加入 5 分钟限时与评级，仍缺少按词提示与错词高亮"
+    "qualityTier": "candidate",
+    "dimension": "2d"
   },
   {
     "id": "dress-up",
@@ -409,9 +409,9 @@ const GAMES_DATA = [
     "status": "playable",
     "revamped": true,
     "edition": "unified-v2",
-    "qualityTier": "lab",
-    "dimension": "2d",
-    "qualityNote": "城市库已扩至 40 座并分档，地图仍为简化轮廓，缺少区域练习反馈"
+    "qualityTier": "standard",
+    "qualityNote": "40 城三档随机与限时计分；地图为简化轮廓，暂不列候选",
+    "dimension": "2d"
   },
   {
     "id": "gomoku",
@@ -916,9 +916,9 @@ const GAMES_DATA = [
     "status": "playable",
     "revamped": true,
     "edition": "unified-v2",
-    "qualityTier": "lab",
-    "dimension": "2d",
-    "qualityNote": "题库已扩至 108 题并分三档，仍缺少错题回顾与长期学习进度"
+    "qualityTier": "standard",
+    "qualityNote": "108 题三档随机抽 12 题；仍无错题复盘与失败态，暂不列候选",
+    "dimension": "2d"
   },
   {
     "id": "racing",
@@ -1276,12 +1276,13 @@ const GAMES_DATA = [
     "sessionLength": "3–10 分钟",
     "controls": "点击拼块 / 方向键旋转",
     "ending": "有失败结局",
+    "rulesTest": "tests/content-packs.test.cjs",
     "file": "tangram.html",
-    "featured": false,
+    "featured": true,
     "status": "playable",
     "revamped": true,
     "edition": "unified-v2",
-    "qualityTier": "standard",
+    "qualityTier": "candidate",
     "dimension": "2d"
   },
   {
@@ -1408,9 +1409,9 @@ const GAMES_DATA = [
     "status": "playable",
     "revamped": true,
     "edition": "unified-v3",
-    "qualityTier": "lab",
-    "dimension": "2d",
-    "qualityNote": "词库已扩至 210 词并分三档，仍缺少逐键反馈与长期课程"
+    "qualityTier": "standard",
+    "qualityNote": "三档词库与随机抽词已就绪；仍无失败态与逐键反馈，暂不列候选",
+    "dimension": "2d"
   },
   {
     "id": "word-chain",
@@ -1435,9 +1436,9 @@ const GAMES_DATA = [
     "status": "playable",
     "revamped": true,
     "edition": "unified-v3",
-    "qualityTier": "lab",
-    "dimension": "2d",
-    "qualityNote": "干扰项已改为同音/形近/同首字，链长分档，仍缺少释义讲解"
+    "qualityTier": "standard",
+    "qualityNote": "5 条链三档、干扰项同音/形近/同首字；仍缺释义讲解，暂不列候选",
+    "dimension": "2d"
   },
   {
     "id": "word-search",

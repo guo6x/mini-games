@@ -24,7 +24,7 @@ test('editorial tiers remain honest for all 59 playable games',()=>{
  const picks=games.filter(g=>g.qualityTier==='candidate');
  const lab=games.filter(g=>g.qualityTier==='lab');
  const other=games.filter(g=>g.qualityTier==='standard');
- assert.equal(picks.length,5);assert.equal(lab.length,19);assert.equal(other.length,35);
+ assert.equal(picks.length,7);assert.equal(lab.length,14);assert.equal(other.length,38);
  for(const g of games){
   assert.ok(['2d','3d','4d'].includes(g.dimension));
   assert.equal(g.featured,g.qualityTier==='candidate');
@@ -39,11 +39,11 @@ test('crossword letter modes cannot be swallowed by restart/pause shortcuts',()=
  assert.match(source,/\['hangman','crossword'\]\.includes\(MODE\)/);
 });
 
-test('2D flagship has original rules/renderer scripts and remains one of five candidates',()=>{
+test('2D flagship has original rules/renderer scripts and remains one of seven candidates',()=>{
  const g=games.find(g=>g.id==='space-shooter');
  assert.equal(g.qualityTier,'candidate');assert.equal(g.edition,'flagship-v1');
  assert.equal(g.dimension,'2d');
- assert.equal(games.filter(g=>g.qualityTier==='candidate').length,5);
+ assert.equal(games.filter(g=>g.qualityTier==='candidate').length,7);
  const s=read('space-shooter.html');
  for(const p of ['orbit-nebula-core.js','orbit-nebula-strike.js','arcade-play.js'])assert.ok(s.includes(p),p);
  assert.ok(s.indexOf('orbit-nebula-core.js')<s.indexOf('orbit-nebula-strike.js'));
@@ -83,7 +83,7 @@ test('all 59 cards carry real descriptions, tags and decision facts',()=>{
 
 test('only five candidates remain and each clears the promotion bar',()=>{
  const picks=games.filter(g=>g.qualityTier==='candidate');
- assert.deepEqual(picks.map(g=>g.id).sort(),['2048','minesweeper','snake','space-shooter','tetris']);
+ assert.deepEqual(picks.map(g=>g.id).sort(),['2048','crossword','minesweeper','snake','space-shooter','tangram','tetris']);
  for(const g of picks){
   assert.ok(g.modeCount>=2||g.levelCount>=3,g.id+' needs two modes or three authored levels');
   assert.equal(g.ending,'有失败结局',g.id+' needs a real failure state');
