@@ -730,23 +730,29 @@ Object.assign(specs,{
  assert.equal(v.end.status,'已完成','reaction-test: five rounds must end the test');
  assert.match(v.end.title,/五轮测试完成/,'reaction-test: the finish card must summarise the five rounds');
 }},
-'music-rhythm':{label:'判定线内击打计分 · 空轨与漏谱记为失误',async run(page){
+'music-rhythm':{label:'±120ms 判定窗口内击打计分 · 空轨与漏谱记为失误 · 曲目结束评级',async run(page){
  const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
-  e.score=0;e.combo=0;e.good=0;e.miss=0;e.notes=[{lane:1,y:392,hit:false}];
-  e.hitLane(1);
-  const hit={score:e.score,combo:e.combo,good:e.good,note:e.notes[0].hit,scoreText:Number(T('scoreValue'))};
-  e.hitLane(3);
-  const empty={miss:e.miss,combo:e.combo};
-  e.notes=[{lane:0,y:440,hit:false}];e.update(0.016);
-  return {hit,empty,missed:{miss:e.miss,longNotes:e.notes.filter(n=>n.y>439&&!n.hit).length}};});
- assert.equal(v.hit.note,true,'music-rhythm: a note on the judgement line must be marked hit');
+  e.audioStartAt=null;e.score=0;e.combo=0;e.counts={perfect:0,great:0,good:0,miss:0};e.bestCombo=0;
+  const lead=e.leadMs;
+  e.notes=[{beat:0,lane:1,time:lead,hit:false,missed:false},{beat:3,lane:2,time:lead+e.chart.beatMs*3,hit:false,missed:false}];e.total=2;
+  e.time=lead/1000;e.hitLane(1);
+  const hit={score:e.score,combo:e.combo,perfect:e.counts.perfect,note:e.notes[0].hit,scoreText:Number(T('scoreValue'))};
+  e.time=lead/1000;e.hitLane(3);
+  const empty={miss:e.counts.miss,combo:e.combo};
+  e.notes=[{beat:0,lane:0,time:lead,hit:false,missed:false}];e.total=1;e.time=(lead+400)/1000;e.update(0.016);
+  return {hit,empty,missed:{miss:e.counts.miss,missedNotes:e.notes.filter(n=>n.missed).length,title:T('overlayTitle'),kicker:T('overlayKicker'),rows:document.querySelectorAll('#resultStats li').length}};});
+ assert.equal(v.hit.note,true,'music-rhythm: an on-beat tap must be marked as a hit');
+ assert.equal(v.hit.perfect,1,'music-rhythm: an on-beat tap must land in the perfect window');
  assert.equal(v.hit.combo,1,'music-rhythm: a hit starts the combo');
- assert.equal(v.hit.score,156,'music-rhythm: a near-perfect hit scores 150 plus a 6 point combo');
- assert.equal(v.hit.scoreText,156,'music-rhythm: the HUD must mirror the rhythm score');
+ assert.equal(v.hit.score,154,'music-rhythm: a perfect hit scores 150 plus a 4 point combo');
+ assert.equal(v.hit.scoreText,154,'music-rhythm: the HUD must mirror the rhythm score');
  assert.equal(v.empty.miss,1,'music-rhythm: hitting an empty lane must count a miss');
  assert.equal(v.empty.combo,0,'music-rhythm: an empty hit must break the combo');
- assert.equal(v.missed.miss,2,'music-rhythm: a note falling past the line must count a miss');
- assert.equal(v.missed.longNotes,0,'music-rhythm: missed notes must be removed from the lane');
+ assert.equal(v.missed.miss,2,'music-rhythm: a note that passes the 120ms window must count a miss');
+ assert.equal(v.missed.missedNotes,1,'music-rhythm: the missed note must stay flagged instead of silently dropping');
+ assert.equal(v.missed.kicker,'ROUND FAILED','music-rhythm: an all-miss song must settle as a failed round');
+ assert.match(v.missed.title,/D 级/,'music-rhythm: zero-accuracy accuracy must rank D');
+ assert.ok(v.missed.rows>=3,'music-rhythm: the settlement panel must report time, moves and rank');
 }},
 'pac-man':{label:'吃豆计分 · 墙阻挡移动 · 幽灵接触扣命',async run(page){
  const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;

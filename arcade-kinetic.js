@@ -3,7 +3,7 @@
 window.ORBIT_KINETIC_META={
  'brick-breaker':{name:'霓虹破壁',sub:'弹射反弹 · 清空砖阵 · 三条生命',instruction:'←→或 A/D 移动挡板；用击球位置控制反弹角度，清空砖阵进下一关。',hint:'球打在挡板边缘会获得更大的横向速度。',accent:'#90ffda'},
  'flappy-bird':{name:'星翼穿梭',sub:'一键飞行 · 穿越能量门 · 连续得分',instruction:'点击游戏画面、空格或↑让飞翼上升；别碰能量柱或屏幕边缘。',hint:'节奏稳定的小幅上升比连续狂点更容易控制。',accent:'#ffc48d'},
- 'music-rhythm':{name:'脉冲节奏',sub:'A S D F 四轨音符练习 · 连击评分 · 75 秒',instruction:'按 A、S、D、F 或点击四轨下方判定区域，在音符抵达发光判定线附近击打。',hint:'观察音符落下速度，按节拍预判击打，不要过早。',accent:'#f7acfc'},
+ 'music-rhythm':{name:'脉冲节奏',sub:'3 首程序化配乐 × 3 难度 · ±120ms 判定 · 可校准',instruction:'按 A / S / D / F 或点击四条轨道，在音符进入 ±120ms 判定窗口时击打。页面「声音开 / 静音」同时控制配乐与提示音；按 C 或点「校准判定」打开校准，跟着 120 BPM 节拍点击 8 次即可保存偏移。每首曲目 16 小节，三档难度对应不同音符密度。',hint:'先校准再演奏；跟着底鼓数拍，不要抢拍。',accent:'#f7acfc'},
  'pac-man':{name:'星际迷宫追逐',sub:'吃点 · 追踪幽灵 · 能量反击',instruction:'方向键 / WASD 在迷宫穿行，吃完光点过关。吃大能量球后可短暂反制追踪幽灵。',hint:'留意幽灵位置，利用岔路和能量球。',accent:'#f7d882'},
  'plane-combat':{name:'空域拦截者',sub:'纵向空战 · 自动射击 · 三次护盾',instruction:'方向键或 WASD 躲避敌机和弹幕；持续自动射击，击落敌机得分并累积波次。',hint:'别在原地停留太久，先清掉离自己最近的敌机。',accent:'#9ce8ff'},
  pong:{name:'脉冲乒乓',sub:'经典双挡板 · AI 对战 · 先得 7 分',instruction:'使用 ↑↓ 或 W/S 控制左侧挡板，迎击 AI 控制的右侧挡板。先得 7 分获胜。',hint:'击球的位置决定反弹角度，尽量打向球场的边缘。',accent:'#9bffd8'},
@@ -79,12 +79,118 @@ window.ORBIT_KINETIC=api=>{
   draw(){bg('星翼穿梭','空格 / 点击 = 拍翼 · 能量门 '+this.score);stage();for(const p of this.pipes){R(p.x,90,63,p.gap-79-90,'#5486af',9);R(p.x,p.gap+79,63,440-(p.gap+79),'#5486af',9);R(p.x-5,p.gap-90,73,16,'#91f8cb',4);R(p.x-5,p.gap+75,73,16,'#91f8cb',4);}circ(280,this.y,17,'#ffda93');ctx.beginPath();ctx.moveTo(281,this.y);ctx.lineTo(260,this.y+11);ctx.lineTo(268,this.y-8);ctx.closePath();ctx.fillStyle='#ffae74';ctx.fill();if(!this.started)T('点击或按 SPACE 开始翱翔',400,265,24,'#e9f3ff');}
  }),
  'music-rhythm':()=>({
-  init(){this.time=0;this.beat=0;this.notes=[];this.score=0;this.combo=0;this.good=0;this.miss=0;this.end=75;this.seed=0;notify('A S D F，命中屏幕下方的发光判定线。');},
-  hitLane(i){let best=null,d=999;for(const n of this.notes){if(n.lane!==i||n.hit)continue;const dx=Math.abs(n.y-392);if(dx<d){d=dx;best=n;}}if(!best||d>42){this.combo=0;this.miss++;tone(170);notify('空击！留意音符接近判定线');return;}best.hit=true;this.combo++;this.good++;this.score+=d<13?150+this.combo*6:90+this.combo*3;points(this.score);tone(490+i*115);},
-  key(k){const index={KeyA:0,KeyS:1,KeyD:2,KeyF:3};if(k in index)this.hitLane(index[k]);},
-  click(x,y){if(y>260&&x>135&&x<665)this.hitLane(clamp(Math.floor((x-135)/133),0,3));},
-  update(dt){this.time+=dt;this.beat-=dt;if(this.beat<=0){this.beat=.48;const i=Math.floor(rand(0,4));this.notes.push({lane:i,y:99,hit:false});if(Math.random()<.25)this.notes.push({lane:(i+2)%4,y:99,hit:false});}for(const n of this.notes)n.y+=270*dt;for(const n of this.notes)if(n.y>439&&!n.hit){n.hit=true;this.miss++;this.combo=0;}this.notes=this.notes.filter(n=>!n.hit&&n.y<470);level('COMBO '+this.combo);if(this.time>=this.end)finish('节奏挑战完成 · 命中 '+this.good+' 次');},
-  draw(){bg('脉冲节奏','命中 '+this.good+' · 失误 '+this.miss+' · 剩余 '+Math.ceil(this.end-this.time)+' 秒');const cols=['#9bb4fc','#b0f0e0','#edb6fc','#f4d69e'];for(let i=0;i<4;i++){const x=135+i*133;R(x,93,125,354,'#1c3351',6);R(x,384,125,15,cols[i],4);T(['A','S','D','F'][i],x+62,438,23,cols[i]);}for(const n of this.notes)circ(197+n.lane*133,n.y,22,cols[n.lane]);text('COMBO '+this.combo+'  /  音乐由你演奏',272,477,17,'#c9e6f8');}
+  lanes:['A','S','D','F'],
+  colors:['#9bb4fc','#b0f0e0','#edb6fc','#f4d69e'],
+  init(){
+   const core=window.ORBIT_RHYTHM||null;this.core=core;
+   const mode=String(this.mode||'song1-easy');const cut=mode.lastIndexOf('-');
+   this.songId=cut>0?mode.slice(0,cut):'song1';this.diffId=cut>0?mode.slice(cut+1):'easy';
+   this.chart=core?core.buildChart(this.songId,this.diffId):{song:{name:'脉冲',root:220,wave:'sine',bpm:120},difficulty:{label:'简单'},notes:[],beats:32,beatMs:500,duration:16000};
+   this.leadMs=this.chart.beatMs*2;
+   this.notes=this.chart.notes.map(n=>({beat:n.beat,lane:n.lane,time:this.leadMs+n.beat*this.chart.beatMs,hit:false,missed:false}));
+   this.total=this.notes.length;this.counts={perfect:0,great:0,good:0,miss:0};this.combo=0;this.bestCombo=0;this.score=0;
+   this.time=0;this.offset=this.readOffset();this.flash=null;this.calibrating=false;this.cal={samples:[],clock:0,start:0,tick:0,result:null};
+   this.ac=null;this.master=null;this.audioStartAt=null;this.audioSongStart=0;this.missedAuto=0;
+   notify('A S D F 击打四轨音符 · 判定 ±120ms · 按 C 可校准判定偏移。');
+   this.startAudio();
+  },
+  soundOn(){const b=document.getElementById('soundToggle');return !!b&&b.getAttribute('aria-pressed')==='true';},
+  readOffset(){try{return Number(localStorage.getItem('orbit-rhythm-offset'))||0;}catch(e){return 0;}},
+  writeOffset(v){try{localStorage.setItem('orbit-rhythm-offset',String(v));}catch(e){}},
+  ensureAudio(){if(this.ac)return this.ac;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{this.ac=new AC();}catch(e){return null;}this.master=this.ac.createGain();this.master.gain.value=this.soundOn()?1:0;this.master.connect(this.ac.destination);return this.ac;},
+  startAudio(){const ac=this.ensureAudio();if(!ac)return;if(ac.state==='suspended')ac.resume();this.audioSongStart=this.time*1000;this.audioStartAt=ac.currentTime+.05;this.scheduleSong(this.audioStartAt+this.leadMs/1000);},
+  stopAudio(){if(this.audioStartAt!=null&&this.master){try{this.master.gain.value=0;}catch(e){}}this.audioStartAt=null;},
+  blip(at,freq,dur,type,gain){const ac=this.ac;if(!ac||!this.master)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(gain||.04,at+.02);g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g);g.connect(this.master);o.start(at);o.stop(at+dur+.05);}catch(e){}},
+  /* Procedural band: bass, chord pad and hats scheduled from the chart tempo. */
+  scheduleSong(base){const beat=this.chart.beatMs/1000,song=this.chart.song,beats=this.chart.beats;
+   for(let pass=0;pass<2;pass++){const t0=base+pass*beats*beat;
+    for(let b=0;b<beats;b++){const t=t0+b*beat;
+     this.blip(t,song.root*Math.pow(2,(song.scale[b%song.scale.length]||0)/12),beat*.45,song.wave||'sine',.05);
+     if(b%4===0)for(const iv of [0,4,7])this.blip(t,song.root*Math.pow(2,iv/12),beat*3.2,'triangle',.028);
+     this.blip(t+beat/2,song.root*4,.05,'square',.012);
+     if(b%4===0)this.blip(t,song.root*.5,beat*.6,'sine',.06);
+    }
+   }
+  },
+  songMs(){if(this.audioStartAt!=null&&this.ac&&this.ac.state==='running')return (this.ac.currentTime-this.audioStartAt)*1000+this.audioSongStart;return this.time*1000;},
+  hitLane(i){
+   if(this.calibrating){this.calibrateTap();return;}
+   const now=this.songMs();let best=null,d=1e9;
+   for(const n of this.notes){if(n.lane!==i||n.hit||n.missed)continue;const delta=now-(n.time-this.offset);if(Math.abs(delta)<Math.abs(d)){d=delta;best=n;}}
+   if(!best||Math.abs(d)>this.chart.window){this.combo=0;this.counts.miss++;this.flash={text:'空击',color:'#ff9b9b',life:.5};tone(170);notify('空击！音符还没进入 ±120ms 判定窗口。');return;}
+   const grade=this.core?this.core.judge(d,0):{grade:'good',label:'不错',points:70};
+   best.hit=true;this.counts[grade.grade]++;this.combo++;this.bestCombo=Math.max(this.bestCombo,this.combo);
+   this.score+=grade.points+this.combo*4;points(this.score);level('COMBO '+this.combo);
+   this.flash={text:grade.label,color:grade.grade==='perfect'?'#8ef6c9':grade.grade==='great'?'#9ed4ff':'#ffd79a',life:.55};
+   tone(grade.grade==='perfect'?880:grade.grade==='great'?660:480);
+   notify(grade.label+' · 连击 '+this.combo);
+   if(this.notes.every(n=>n.hit||n.missed))this.settle(true);
+  },
+  key(k){const index={KeyA:0,KeyS:1,KeyD:2,KeyF:3};if(k in index)this.hitLane(index[k]);if(k==='KeyC')this.toggleCalibration();},
+  toggleCalibration(){this.calibrating=!this.calibrating;if(this.calibrating){this.stopAudio();this.cal={samples:[],clock:0,start:0,tick:0,result:null};notify('校准模式：跟着节拍按 A / S / D / F 或点击节拍圈。');}else{this.calibrating=false;this.startAudio();notify('已返回演奏 · 当前偏移 '+this.offset+'ms');}},
+  calibrateTap(){const cal=this.cal;const d=this.core?this.core.deltaToTick(cal.clock,500,0):0;cal.samples.push(cal.clock);tone(520);if(cal.samples.length>=8){cal.result=this.core?this.core.calibrateOffset(cal.samples,500,0):0;this.offset=cal.result;this.writeOffset(this.offset);notify('校准完成：偏移 '+this.offset+'ms，已保存。');}else notify('已采 '+cal.samples.length+' / 8 次击打 · 最近偏差 '+Math.round(d)+'ms');},
+  click(x,y){
+   if(this.calibrating){
+    if(hit(x,y,300,388,200,54)){this.toggleCalibration();return;}
+    if(hit(x,y,300,318,200,50)){this.cal={samples:[],clock:0,start:0,tick:0,result:null};return;}
+    this.calibrateTap();return;
+   }
+   if(hit(x,y,610,452,175,36)){this.toggleCalibration();return;}
+   if(y>260&&x>135&&x<665)this.hitLane(clamp(Math.floor((x-135)/133),0,3));
+  },
+  settle(success){
+   const core=this.core,acc=core?core.accuracyOf(this.counts):0,rank=core?core.rankForAccuracy(acc):'C';
+   const lines=['完美 '+this.counts.perfect+' · 很好 '+this.counts.great+' · 不错 '+this.counts.good+' · 错过 '+this.counts.miss,'最大连击 '+this.bestCombo,'准确率 '+Math.round(acc*100)+'%'];
+   this.stopAudio();
+   finish((success?'曲目完成 · ':'曲目结束 · ')+this.chart.song.name+' · '+rank+' 级',{moves:this.total,rank,fail:!success,lines});
+  },
+  update(dt){
+   const on=this.soundOn();if(this.master)this.master.gain.value=on?1:0;
+   if(on&&this.audioStartAt==null&&!this.calibrating)this.startAudio();
+   if(this.flash){this.flash.life-=dt;if(this.flash.life<=0)this.flash=null;}
+   if(this.calibrating){
+    const cal=this.cal;cal.clock+=dt*1000;const tick=Math.floor(cal.clock/500);
+    if(tick>cal.tick){cal.tick=tick;tone(760);}
+    return;
+   }
+   this.time+=dt;const now=this.songMs();
+   for(const n of this.notes){if(n.hit||n.missed)continue;if(now>n.time-this.offset+this.chart.window){n.missed=true;this.counts.miss++;this.combo=0;this.flash={text:'错过',color:'#ff9b9b',life:.45};}}
+   if(this.notes.length&&this.notes.every(n=>n.hit||n.missed)){this.settle(this.counts.miss<this.total);return;}
+   if(now>this.leadMs+this.chart.duration+400)this.settle(false);
+  },
+  draw(){
+   const cols=this.colors;
+   if(this.calibrating){this.drawCalibration();return;}
+   bg('脉冲节奏','曲目 '+this.chart.song.name+' · 难度 '+this.chart.difficulty.label+' · 判定 ±'+this.chart.window+'ms · 偏移 '+this.offset+'ms');
+   const now=this.songMs(),fall=320;
+   for(let i=0;i<4;i++){const x=135+i*133;R(x,93,125,354,'#1c3351',6);R(x,384,125,15,cols[i],4);T(this.lanes[i],x+62,438,23,cols[i]);}
+   ctx.save();ctx.beginPath();ctx.rect(130,88,670,368);ctx.clip();
+   for(const n of this.notes){
+    if(n.hit)continue;
+    const y=392-(n.time-this.offset-now)/1000*fall;
+    if(y<-30||y>470)continue;
+    circ(197+n.lane*133,y,21,n.missed?'#45577a':cols[n.lane]);
+   }
+   ctx.restore();
+   ctx.strokeStyle='#f7acfc';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(132,392);ctx.lineTo(668,392);ctx.stroke();ctx.lineWidth=1;
+   T('COMBO '+this.combo,90,140,18,'#ffd7fb');T(Math.round((this.notes.filter(n=>n.hit||n.missed).length/Math.max(1,this.total))*100)+'%',90,172,17,'#a9d6ee');
+   if(this.flash)T(this.flash.text,400,300,34,this.flash.color);
+   text('A S D F 四轨 · 判定 ±120ms · C 校准',210,477,15,'#c9e6f8');
+   R(610,452,175,36,'#2b4664',10);T('校准判定',697,470,16,'#d9ecff');
+   const prog=clamp(now/(this.leadMs+this.chart.duration),0,1);R(135,84,530,6,'#1a2c47',3);R(135,84,530*prog,6,'#8be7ff',3);
+   if(now<this.leadMs)T('准备 · '+Math.max(0,Math.ceil((this.leadMs-now)/1000)),400,240,40,'#f7acfc');
+  },
+  drawCalibration(){
+   bg('判定校准','跟着 120 BPM 的节拍点击下方节拍圈 · 采集 8 次后自动保存偏移');
+   const cal=this.cal,phase=(cal.clock%500)/500,pulse=1-Math.abs(phase-.5)*2;
+   ctx.strokeStyle='#8be7ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(400,205,70+pulse*22,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;
+   circ(400,205,58,'#2b4a6b');T('TAP',400,205,24,'#eaf9ff');
+   T('判定窗口 ±'+this.chart.window+'ms · 已采集 '+cal.samples.length+' / 8',400,278,18,'#bcd9f2');
+   T(cal.result!=null?'校准偏移 '+cal.result+'ms · 已保存':'当前偏移 '+this.offset+'ms',400,300,18,cal.result!=null?'#9df7c9':'#e6f4ff');
+   R(300,318,200,50,'#2b4664',11);T('重新采集',400,343,17,'#d9ecff');
+   R(300,388,200,54,'#3a6a8e',12);T('返回演奏',400,415,19,'#eaf9ff');
+   text('点击任意位置或按 A S D F 记录一次击打',400,470,15,'#a9d6ee','center');
+  }
  }),
  'pac-man':()=>({
   map:['###############','#...#.........#','#.#.#.###.###.#','#.#...#.....#.#','#.###.#.###.#.#','#.....#o#.....#','###.###.###.###','#...#.....#...#','#.#.#.###.#.#.#','#.#.....#...#.#','###############'],

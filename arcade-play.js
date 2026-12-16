@@ -105,7 +105,12 @@ const GAME_MODES={
  '2048':{default:'4x4',options:[{id:'4x4',label:'4×4 · 目标 2048'},{id:'5x5',label:'5×5 · 目标 4096'}]},
  snake:{default:'classic',options:[{id:'classic',label:'经典 · 速度曲线'},{id:'obstacle',label:'障碍星带 · 每日种子'}]},
  minesweeper:{default:'beginner',unit:' 秒',options:[{id:'beginner',label:'初级 9×9 · 10 雷',order:'min'},{id:'intermediate',label:'中级 12×12 · 24 雷',order:'min'},{id:'expert',label:'高级 16×16 · 40 雷',order:'min'}]},
- tetris:{default:'marathon',options:[{id:'marathon',label:'马拉松 · 无限'},{id:'sprint',label:'40 行冲刺'}]}
+ tetris:{default:'marathon',options:[{id:'marathon',label:'马拉松 · 无限'},{id:'sprint',label:'40 行冲刺'}]},
+ 'music-rhythm':{default:'song1-easy',unit:' 分',options:[
+  {id:'song1-easy',label:'星轨脉冲 · 简单'},{id:'song1-normal',label:'星轨脉冲 · 进阶'},{id:'song1-hard',label:'星轨脉冲 · 专家'},
+  {id:'song2-easy',label:'霓虹夜航 · 简单'},{id:'song2-normal',label:'霓虹夜航 · 进阶'},{id:'song2-hard',label:'霓虹夜航 · 专家'},
+  {id:'song3-easy',label:'引力回响 · 简单'},{id:'song3-normal',label:'引力回响 · 进阶'},{id:'song3-hard',label:'引力回响 · 专家'}
+ ]}
 };
 /* Content packs may declare their own three-tier mode selectors. */
 Object.assign(GAME_MODES,window.ORBIT_CONTENT_MODES||{});

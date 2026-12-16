@@ -644,17 +644,17 @@ const GAMES_DATA = [
     "icon": "🎵",
     "category": "action",
     "difficulty": "medium",
-    "description": "四轨节奏反应实验：音符判定与提示音，尚未加入同步配乐。",
+    "description": "四轨节奏演奏：3 首 WebAudio 程序化配乐 × 3 档难度，谱面与音乐同拍，±120ms 判定并按准确率评级。",
     "tags": [
       "节奏",
       "反应"
     ],
-    "levels": "单局 75 秒",
-    "levelCount": 0,
-    "modeCount": 1,
-    "sessionLength": "约 75 秒",
-    "controls": "A S D F / 触控四轨",
-    "ending": "无失败结局",
+    "levels": "3 曲目 × 3 难度",
+    "levelCount": 9,
+    "modeCount": 9,
+    "sessionLength": "40–60 秒 / 曲",
+    "controls": "A S D F / 触控四轨 / C 校准",
+    "ending": "有失败结局",
     "file": "music-rhythm.html",
     "featured": false,
     "status": "playable",
@@ -662,7 +662,7 @@ const GAMES_DATA = [
     "edition": "unified-v3",
     "qualityTier": "lab",
     "dimension": "2d",
-    "qualityNote": "缺少真正与背景音乐同步的谱面和完整节奏反馈"
+    "qualityNote": "已换成程序化配乐与同步谱面、判定校准和评级，仍缺少长曲与双押变体"
   },
   {
     "id": "nonogram",
