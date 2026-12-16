@@ -272,37 +272,54 @@ match3:{label:'三消交换计分 · 无消除交换自动回退',async run(page
  assert.equal(v.revert.moves,0,'match3: a reverted swap must not count as a move');
  assert.equal(v.revert.total,0,'match3: a reverted swap must not award points');
 }},
-sokoban:{label:'推箱入位进入下一关 · 箱子推向墙被阻止',async run(page){
- const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
-  e.w=7;e.h=7;e.walls=new Set([1*7+3]);e.goals=new Set([2*7+3]);e.boxes=new Set([1*7+2]);e.p={x:1,y:1};e.history=[];e.moves=0;e.totalMoves=0;
+sokoban:{label:'推箱入位进入下一关 · 箱子推向墙被阻止 · 超出步数上限失败',async run(page){
+ const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const S=()=>document.getElementById('resultStats')?.textContent||'';const e=window.__orbitStage.engine;
+  e.w=7;e.h=7;e.walls=new Set([1*7+3]);e.goals=new Set([2*7+3]);e.boxes=new Set([1*7+2]);e.p={x:1,y:1};e.history=[];e.moves=0;e.totalMoves=0;e.spent=0;
   e.key('ArrowRight');
   const wall={x:e.p.x,y:e.p.y,box:e.boxes.has(1*7+2),moves:e.totalMoves};
   const L1=['#######','#     #','#  .  #','#  $  #','#  @  #','#     #','#######'];
   const L3=['#######','# . . #','# $ $ #','#  @  #','#     #','#######'];
-  e.levels=[L1,L1];e.stage=0;e.load();e.key('ArrowUp');
+  e.levels=[L1,L1];e.stage=0;e.load();const budget={optimal:e.optimal,limit:e.limit};e.key('ArrowUp');
   const win={stage:e.stage,moves:e.totalMoves,level:T('levelValue')};
   e.levels=[L3];e.stage=0;e.load();e.totalMoves=0;e.key('ArrowLeft');e.key('ArrowUp');
-  return {wall,win,partial:{stage:e.stage,box:e.boxes.has(1*7+2),moves:e.totalMoves}};});
+  const partial={stage:e.stage,box:e.boxes.has(1*7+2),moves:e.totalMoves};
+  e.levels=[L1];e.stage=0;e.load();e.spent=e.limit;e.key('ArrowLeft');
+  return {wall,budget,win,partial,fail:{spent:e.spent,limit:e.limit,undos:e.undos,status:T('statusPill'),title:T('overlayTitle'),desc:T('overlayDescription'),stats:S()}};});
  assert.deepEqual({x:v.wall.x,y:v.wall.y},{x:1,y:1},'sokoban: a box pushed into a wall must not move the player');
  assert.equal(v.wall.box,true,'sokoban: the blocked box must stay on its square');
  assert.equal(v.wall.moves,0,'sokoban: a blocked push must not count as a move');
+ assert.ok(v.budget.limit>=v.budget.optimal+20,'sokoban: the step cap must keep twenty steps of margin over the optimal path');
  assert.equal(v.win.stage,1,'sokoban: covering every goal must advance to the next level');
  assert.equal(v.win.moves,1,'sokoban: the winning push is one move');
  assert.match(v.win.level,/LEVEL 2/,'sokoban: the level indicator must advance to level 2');
  assert.equal(v.partial.box,true,'sokoban: the pushed box must land on the goal cell');
  assert.equal(v.partial.stage,0,'sokoban: a single covered goal must not skip to the next level');
  assert.equal(v.partial.moves,2,'sokoban: the partial push takes two recorded moves');
+ assert.equal(v.fail.spent,v.fail.limit+1,'sokoban: one step past the cap must register');
+ assert.equal(v.fail.status,'已完成','sokoban: exceeding the step cap must end the run');
+ assert.match(v.fail.title,/步数超出上限/,'sokoban: the loss card must report the step cap');
+ assert.match(v.fail.desc,/撤销/,'sokoban: the settlement must report undo usage');
+ assert.match(v.fail.stats,/评级/,'sokoban: the settlement panel must show a rating');
 }},
-nonogram:{label:'填满全部解格后自动进入下一幅',async run(page){
- const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
+nonogram:{label:'填满全部解格后自动进入下一幅 · 五处错误填色触发复盘',async run(page){
+ const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const S=()=>document.getElementById('resultStats')?.textContent||'';const e=window.__orbitStage.engine;
   const sol=e.solution,n=e.n,ox=e.ox,oy=e.oy,cell=e.cell,stage0=e.stage;
   outer:for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(sol[y][x]){e.click(ox+x*cell+cell/2,oy+y*cell+cell/2);if(e.stage!==stage0)break outer;}
-  return {stage0,stage:e.stage,queue:e.queue.length,total:e.total,level:T('levelValue'),score:Number(T('scoreValue'))};});
- assert.equal(v.stage,v.stage0+1,'nonogram: filling every solution cell must load the next puzzle');
- assert.ok(v.queue>1,'nonogram: the content queue must hold more than one puzzle');
- assert.ok(v.total>=80,'nonogram: completing a picture must award points');
- assert.match(v.level,/PUZZLE 2\//,'nonogram: the puzzle counter must advance');
- assert.equal(v.score,v.total,'nonogram: the HUD score must mirror the engine total');
+  const good={stage0,stage:e.stage,queue:e.queue.length,total:e.total,level:T('levelValue'),score:Number(T('scoreValue'))};
+  const zeros=[];outer2:for(let y=0;y<e.n;y++)for(let x=0;x<e.n;x++)if(!e.solution[y][x]){zeros.push([x,y]);if(zeros.length>=e.maxMistakes)break outer2;}
+  zeros.forEach(([x,y])=>e.click(e.ox+x*e.cell+e.cell/2,e.oy+y*e.cell+e.cell/2));
+  return {good,fail:{mistakes:e.mistakes,reveal:e.reveal,status:T('statusPill'),title:T('overlayTitle'),desc:T('overlayDescription'),stats:S()}};});
+ assert.equal(v.good.stage,v.good.stage0+1,'nonogram: filling every solution cell must load the next puzzle');
+ assert.ok(v.good.queue>1,'nonogram: the content queue must hold more than one puzzle');
+ assert.ok(v.good.total>=80,'nonogram: completing a picture must award points');
+ assert.match(v.good.level,/PUZZLE 2\//,'nonogram: the puzzle counter must advance');
+ assert.equal(v.good.score,v.good.total,'nonogram: the HUD score must mirror the engine total');
+ assert.equal(v.fail.mistakes,5,'nonogram: five wrong fills must fill the mistake budget');
+ assert.equal(v.fail.reveal,true,'nonogram: a failed puzzle must reveal its answer for review');
+ assert.equal(v.fail.status,'已完成','nonogram: the fifth wrong fill must end the run');
+ assert.match(v.fail.title,/错误已达上限/,'nonogram: the loss card must report the mistake cap');
+ assert.match(v.fail.desc,/已填正确/,'nonogram: the review must list correct fills');
+ assert.match(v.fail.stats,/评级/,'nonogram: the settlement panel must show a rating');
 }},
 sudoku:{label:'正确数字被接受 · 错误数字记入失误 · 补全棋盘通关',async run(page){
  const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
@@ -383,20 +400,33 @@ crossword:{label:'正确填满整盘解锁下一题 · 错误字母保留为不�
  assert.equal(clock.status,'已完成','crossword: an expired clock must end the round');
  assert.match(clock.title,/时间到/,'crossword: the timeout card must report the clock');
 }},
-'word-search':{label:'选中已放置单词的首尾加入 found · 非词线不计入',async run(page){
- const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
+'word-search':{label:'选中已放置单词的首尾加入 found · 提示限量 · 超时结算',async run(page){
+ const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const S=()=>document.getElementById('resultStats')?.textContent||'';const e=window.__orbitStage.engine;
+  const hint={before:e.hintsUsed};e.hint();
+  const hintAfter={used:e.hintsUsed,left:e.maxHints-e.hintsUsed,cells:e.hintCells?e.hintCells.length:0,arrow:e.hintArrow};
   const ox=e.ox,oy=e.oy,c=e.cell,pt=a=>({px:ox+a[0]*c+c/2,py:oy+a[1]*c+c/2});
   const p=e.positions[0],first=pt(p.cells[0]),last=pt(p.cells[p.cells.length-1]);
   e.click(first.px,first.py);e.click(last.px,last.py);
   const found={word:p.word,inSet:e.found.has(p.word),size:e.found.size,score:Number(T('scoreValue')),level:T('levelValue')};
   const before=e.found.size,a=pt([0,0]),b=pt([1,0]);
   e.click(a.px,a.py);e.click(b.px,b.py);
-  return {found,reject:{before,after:e.found.size}};});
+  const reject={before,after:e.found.size};
+  e.time=0.01;e.update(0.02);
+  return {hint,hintAfter,found,reject,end:{status:T('statusPill'),title:T('overlayTitle'),desc:T('overlayDescription'),stats:S()}};});
+ assert.equal(v.hint.before,0,'word-search: a run must start with no hints used');
+ assert.equal(v.hintAfter.used,1,'word-search: a hint must consume one use');
+ assert.equal(v.hintAfter.left,2,'word-search: two hints must remain after the first use');
+ assert.ok(v.hintAfter.cells>=3,'word-search: the hint must highlight a word');
+ assert.match(v.hintAfter.arrow,/^[→←↑↓↗↘↙↖]$/,'word-search: the hint must expose a direction');
  assert.equal(v.found.inSet,true,'word-search: dragging over a placed word must add it to the found set');
  assert.equal(v.found.size,1,'word-search: exactly one word is found after the first selection');
  assert.ok(v.found.score>0,'word-search: finding a word must award points');
  assert.match(v.found.level,/^1 \//,'word-search: the found counter must show 1');
  assert.equal(v.reject.after,v.reject.before,'word-search: a non-word line must not change the found set');
+ assert.equal(v.end.status,'已完成','word-search: an expired clock must end the round');
+ assert.match(v.end.title,/寻词时间结束/,'word-search: the timeout card must report the clock');
+ assert.match(v.end.desc,/提示 \d+ \/ 3 次/,'word-search: the settlement must report hint usage');
+ assert.match(v.end.stats,/评级/,'word-search: the settlement panel must show a rating');
 }},
 'word-chain':{label:'正确接龙推进轮次 · 错误选项扣一条命',async run(page){
  const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
@@ -412,21 +442,27 @@ crossword:{label:'正确填满整盘解锁下一题 · 错误字母保留为不�
  assert.equal(v.bad.total,130,'word-chain: a wrong option must not award points');
  assert.match(v.bad.feedback,/首字错误/,'word-chain: the wrong pick must explain the required opening character');
 }},
-hangman:{label:'正确字母填满单词并计分 · 八次错误结束',async run(page){
- const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
+hangman:{label:'正确字母填满单词并计分 · 八次错误结束并复盘',async run(page){
+ const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const S=()=>document.getElementById('resultStats')?.textContent||'';const e=window.__orbitStage.engine;
   const answer=e.answer;
   for(const ch of new Set(answer))e.guess(ch);
   const good={answer,total:e.total,round:e.round,score:Number(T('scoreValue'))};
   e.init();
   const wrong='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(ch=>!e.answer.includes(ch)).slice(0,8);
   wrong.forEach(ch=>e.guess(ch));
-  return {good,bad:{wrong:e.wrong,status:T('statusPill'),title:T('overlayTitle')}};});
+  return {good,bad:{wrong:e.wrong,wrongLetters:e.wrongLetters.length,status:T('statusPill'),title:T('overlayTitle'),desc:T('overlayDescription'),stats:S()}};});
  assert.ok(v.good.total>=20,'hangman: solving a word must award at least 20 points');
  assert.equal(v.good.round,1,'hangman: solving a word must advance the round counter');
  assert.ok(v.good.score>=20,'hangman: the HUD must show the solved-word score');
  assert.equal(v.bad.wrong,8,'hangman: eight wrong letters must fill the error budget');
+ assert.equal(v.bad.wrongLetters,8,'hangman: every wrong letter must be recorded for review');
  assert.equal(v.bad.status,'已完成','hangman: the eighth wrong letter must end the game');
  assert.match(v.bad.title,/解码失败/,'hangman: the loss card must announce the decoding failure');
+ assert.match(v.bad.desc,/正确词/,'hangman: the failure card must reveal the correct word');
+ assert.match(v.bad.desc,/错猜字母/,'hangman: the failure card must list the wrong letters');
+ assert.match(v.bad.desc,/剩余机会 0 \/ 8/,'hangman: the failure card must report zero remaining chances');
+ assert.match(v.bad.stats,/评级/,'hangman: the shared settlement panel must show a rating');
+ assert.match(v.bad.stats,/用时/,'hangman: the shared settlement panel must show the elapsed time');
 }},
 'typing-game':{label:'拼对单词计分并换词 · 拼错扣三秒',async run(page){
  const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
@@ -492,32 +528,55 @@ cooking:{label:'三种正确食材交付成功 · 错误配方扣时',async run(
  assert.ok(near(v.bad.time,v.bad.timeBefore-7,0.001),'cooking: a wrong recipe must cost seven seconds');
  assert.equal(v.bad.combo,0,'cooking: a wrong recipe resets the combo');
 }},
-'dress-up':{label:'命中主题配色晋级 · 错误配色不得分',async run(page){
- const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
-  const th=e.themes[0];e.style=th.win.slice();e.submit();
-  const good={stage:e.stage,total:e.total,score:Number(T('scoreValue'))};
-  e.init();const th2=e.themes[0];e.style=th2.win.map(x=>(x+1)%4);e.submit();
-  return {good,bad:{stage:e.stage,total:e.total,tries:e.tries,message:e.message}};});
- assert.equal(v.good.stage,1,'dress-up: a full theme match must advance to the next theme');
- assert.equal(v.good.total,100,'dress-up: four matched slots score 4x25 = 100');
- assert.equal(v.good.score,100,'dress-up: the HUD must mirror the styling score');
- assert.equal(v.bad.stage,0,'dress-up: a wrong look must not advance the theme');
- assert.equal(v.bad.total,0,'dress-up: a wrong look scores nothing');
- assert.equal(v.bad.tries,1,'dress-up: a failed submit counts one attempt');
+'dress-up':{label:'多维评分达标晋级 · 连续三次低于及格线失败',async run(page){
+ const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const S=()=>document.getElementById('resultStats')?.textContent||'';const e=window.__orbitStage.engine;const p=window.ORBIT_CONTENT['dress-up'];
+  const find=(theme,want)=>{for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let c=0;c<4;c++)for(let d=0;d<4;d++){const r=p.scoreOutfit(theme,[a,b,c,d]);if(r.passed===want)return {style:[a,b,c,d],r};}return null;};
+  const goodPick=find(e.themes[0],true);e.style=goodPick.style;e.submit();
+  const good={stage:e.stage,total:e.total,score:Number(T('scoreValue')),pass:goodPick.r.pass,last:e.last};
+  e.init();
+  const badPick=find(e.themes[0],false);
+  for(let i=0;i<3;i++){e.style=badPick.style;e.submit();}
+  return {good,bad:{stage:e.stage,total:e.total,attempts:e.attempts,tries:e.tries,last:e.last,status:T('statusPill'),title:T('overlayTitle'),desc:T('overlayDescription'),stats:S()}};});
+ assert.equal(v.good.stage,1,'dress-up: a passing multi-dimension look must advance the theme');
+ assert.ok(v.good.total>=v.good.pass,'dress-up: the awarded score must clear the theme pass line');
+ assert.equal(v.good.score,v.good.total,'dress-up: the HUD must mirror the styling score');
+ assert.ok(v.good.last.fit>=0&&v.good.last.color>=0&&v.good.last.complete>=0,'dress-up: the score must expose three dimensions');
+ assert.equal(v.bad.stage,0,'dress-up: below-pass looks must not advance the theme');
+ assert.equal(v.bad.attempts,3,'dress-up: three submissions must be recorded');
+ assert.equal(v.bad.status,'已完成','dress-up: three below-pass looks must end the run');
+ assert.match(v.bad.title,/未达及格线/,'dress-up: the loss card must report the pass line');
+ assert.match(v.bad.desc,/三项评分/,'dress-up: the review must break the score into dimensions');
+ assert.match(v.bad.stats,/评级/,'dress-up: the settlement panel must show a rating');
 }},
-'spot-difference':{label:'找齐五处差异换取下一幅星景',async run(page){
- const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;
+'spot-difference':{label:'找齐五处差异换取下一幅星景 · 提示限量 · 误点扣时 · 超时结算',async run(page){
+ const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const S=()=>document.getElementById('resultStats')?.textContent||'';const e=window.__orbitStage.engine;
   const sx=24,sy=113;
+  const hintBefore=e.hintsLeft;e.hint();
+  const hint={before:hintBefore,after:e.hintsLeft,index:e.hintIndex,timer:e.hintTimer};
+  let spot=null,best=0;for(let yy=6;yy<300;yy+=8)for(let xx=6;xx<358;xx+=8){const d=Math.min(...e.objects.map(o=>Math.hypot(xx-o.x,yy-o.y)));if(d>best){best=d;spot=[xx,yy];}}
+  const leftBefore=e.left,missBefore=e.misses;e.click(sx+spot[0],sy+spot[1]);
+  const miss={before:missBefore,after:e.misses,leftBefore,leftAfter:e.left};
   for(const i of e.diffs){const o=e.objects[i];e.click(sx+o.x,sy+o.y);}
   const scene1={stage:e.stage,found:e.found.size,total:e.total,level:T('levelValue')};
   const o2=e.objects[e.diffs[0]];e.click(sx+o2.x,sy+o2.y);
-  return {scene1,next:{found:e.found.size,total:e.total}};});
+  const next={found:e.found.size,total:e.total};
+  e.left=0.01;e.update(0.02);
+  return {hint,miss,scene1,next,end:{status:T('statusPill'),title:T('overlayTitle'),desc:T('overlayDescription'),stats:S()}};});
+ assert.equal(v.hint.before,3,'spot-difference: a run must start with three hints');
+ assert.equal(v.hint.after,2,'spot-difference: a hint must consume one use');
+ assert.ok(v.hint.index>=0&&v.hint.timer>0,'spot-difference: the hint must highlight a real difference');
+ assert.equal(v.miss.after,v.miss.before+1,'spot-difference: a misclick must be counted');
+ assert.ok(v.miss.leftAfter<v.miss.leftBefore,'spot-difference: a misclick must cost time');
  assert.equal(v.scene1.stage,1,'spot-difference: finding all five differences must load the next scene');
  assert.equal(v.scene1.found,0,'spot-difference: the new scene starts with an empty found set');
  assert.equal(v.scene1.total,550,'spot-difference: five differences score 5x110 = 550');
  assert.match(v.scene1.level,/SCENE 2\//,'spot-difference: the scene counter must advance');
  assert.equal(v.next.found,1,'spot-difference: the first difference of the next scene must register');
  assert.equal(v.next.total,660,'spot-difference: the next scene difference adds another 110');
+ assert.equal(v.end.status,'已完成','spot-difference: an expired clock must end the run');
+ assert.match(v.end.title,/时间到/,'spot-difference: the timeout card must report the clock');
+ assert.match(v.end.desc,/提示 \d+ \/ 3 次/,'spot-difference: the settlement must report hint usage');
+ assert.match(v.end.stats,/评级/,'spot-difference: the settlement panel must show a rating');
 }},
 tangram:{label:'旋转不一致拒锁 · 旋转一致点中轮廓即归位',async run(page){
  const v=await page.evaluate(()=>{const T=id=>document.getElementById(id).textContent;const e=window.__orbitStage.engine;

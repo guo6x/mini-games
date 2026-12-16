@@ -24,9 +24,9 @@ window.ORBIT_CONTENT.nonogram={
   {name:'钥匙孔',size:10,grid:['0011100000','0111110000','1100110000','1100110000','0111110000','0011100000','0001100000','0001100000','0001111000','0001001000']}
  ],
  modes:{
-  easy:{label:'7×7 · 3 图',size:7,count:3},
-  hard:{label:'10×10 · 3 图',size:10,count:3},
-  mixed:{label:'混合 · 4 图',size:0,count:4}
+  easy:{label:'7×7 · 3 图',size:7,count:3,mistakes:5},
+  hard:{label:'10×10 · 3 图',size:10,count:3,mistakes:5},
+  mixed:{label:'混合 · 4 图',size:0,count:4,mistakes:5}
  }
 };
 window.ORBIT_CONTENT_MODES=Object.assign(window.ORBIT_CONTENT_MODES||{},{

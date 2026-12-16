@@ -76,9 +76,23 @@ test('cooking pack: 20 unique recipes inside the pantry',()=>{
  assert.equal(Object.keys(p.modes).length,3);
 });
 
-test('dress-up pack: eight themes with valid winning looks',()=>{
+test('dress-up pack: eight themes scored on three dimensions with several passing looks',()=>{
  const p=pack('dress-up');assert.equal(p.themes.length,8);assert.equal(new Set(p.themes.map(t=>t.name)).size,8);
- for(const t of p.themes){assert.equal(t.win.length,4);for(const n of t.win)assert.ok(Number.isInteger(n)&&n>=0&&n<4,t.name+' win index');assert.ok(t.subtitle.length>=4);}
+ assert.equal(p.items.length,4);for(const slot of p.items){assert.equal(slot.length,4);for(const item of slot){assert.ok(item.name&&item.color&&item.family&&item.tone);}}
+ for(const t of p.themes){
+  assert.equal('win' in t,false,t.name+' must not keep a single fixed answer');
+  assert.ok(t.families.length>=2&&t.tones.length>=2,t.name+' needs preferred families and tones');
+  assert.ok(Number.isInteger(t.pass)&&t.pass>=60&&t.pass<=100,t.name+' pass line');
+  assert.ok(t.subtitle.length>=4);
+  const passing=[];
+  for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let c=0;c<4;c++)for(let d=0;d<4;d++){
+   const r=p.scoreOutfit(t,[a,b,c,d]);
+   for(const n of [r.fit,r.color,r.complete,r.total])assert.ok(n>=0&&n<=100,t.name+' score range');
+   if(r.passed)passing.push([a,b,c,d].join(''));
+  }
+  assert.ok(passing.length>=2,t.name+' needs two passing outfits');
+  assert.equal(new Set(passing).size,passing.length,t.name+' passing outfits must be distinct');
+ }
  const modes=Object.values(p.modes);assert.equal(modes.length,3);assert.ok(modes[0].count<modes[1].count&&modes[1].count<modes[2].count);
 });
 

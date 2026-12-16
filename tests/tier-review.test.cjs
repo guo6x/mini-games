@@ -13,12 +13,12 @@ const packs={};
  Object.assign(packs,ctx.window.ORBIT_CONTENT||{});
 }
 const review={
- 'typing-game':'standard','quiz':'standard','geography':'standard','hangman':'standard',
- 'word-chain':'standard','cooking':'standard','dress-up':'lab','nonogram':'standard',
- 'sokoban':'standard','crossword':'candidate','word-search':'standard','tangram':'candidate',
- 'spot-difference':'lab'
+ 'typing-game':'standard','quiz':'standard','geography':'standard','hangman':'candidate',
+ 'word-chain':'standard','cooking':'standard','dress-up':'candidate','nonogram':'candidate',
+ 'sokoban':'candidate','crossword':'candidate','word-search':'candidate','tangram':'candidate',
+ 'spot-difference':'candidate'
 };
-const upgraded=['typing-game','quiz','geography','word-chain','cooking','crossword','tangram'];
+const upgraded=['typing-game','quiz','geography','word-chain','cooking','crossword','tangram','hangman','word-search','nonogram','sokoban','spot-difference','dress-up'];
 const contentFiles={
  'typing-game':'content/typing.js','quiz':'content/quiz.js','geography':'content/geography.js',
  hangman:'content/hangman.js','word-chain':'content/word-chain.js',cooking:'content/cooking.js',
@@ -30,7 +30,7 @@ const contentFiles={
 test('tier review keeps the 13 content games at their evidence-backed levels',()=>{
  const counts={candidate:0,standard:0,lab:0};
  for(const g of games)counts[g.qualityTier]++;
- assert.deepEqual(counts,{candidate:7,standard:38,lab:14},'the catalogue must match the reviewed split');
+ assert.deepEqual(counts,{candidate:13,standard:34,lab:12},'the catalogue must match the reviewed split');
  for(const [id,tier] of Object.entries(review)){
   const g=games.find(x=>x.id===id);
   assert.ok(g,id+' is missing from the catalogue');
@@ -39,7 +39,7 @@ test('tier review keeps the 13 content games at their evidence-backed levels',()
   if(tier==='lab')assert.ok(g.qualityNote&&g.qualityNote.length>8,id+' lab entry keeps its limitation note');
  }
  const picks=games.filter(g=>g.qualityTier==='candidate').map(g=>g.id).sort();
- assert.deepEqual(picks,['2048','crossword','minesweeper','snake','space-shooter','tangram','tetris'],'only the seven reviewed editorial candidates');
+ assert.deepEqual(picks,['2048','crossword','dress-up','hangman','minesweeper','nonogram','snake','sokoban','space-shooter','spot-difference','tangram','tetris','word-search'],'only the reviewed editorial candidates');
 });
 test('every promoted game meets the objective promotion gates',()=>{
  for(const id of upgraded){
@@ -86,12 +86,35 @@ test('promoted standard games keep their failure path and content volume',()=>{
  assert.match(read('arcade-strategy.js'),/餐厅打烊/,'cooking must close on timeout');
  assert.match(read('arcade-strategy.js'),/星链中断/,'word-chain must fail when lives run out');
 });
+test('six former standard or lab entries now clear the candidate bar',()=>{
+ const ids=['hangman','word-search','nonogram','sokoban','spot-difference','dress-up'];
+ const budgets={hangman:{},'word-search':{hints:3},nonogram:{mistakes:5},sokoban:{levelMargin:20},'spot-difference':{hints:3},'dress-up':{attempts:3}};
+ for(const id of ids){
+  const g=games.find(x=>x.id===id);
+  assert.equal(g.qualityTier,'candidate',id+' must be re-graded as a candidate');
+  assert.equal(g.featured,true,id+' featured flag must follow the candidate tier');
+  assert.equal(g.ending,'有失败结局',id+' needs a real failure state');
+  assert.ok(g.rulesTest&&fs.existsSync(path.join(root,g.rulesTest)),id+' must ship a dedicated rules test');
+  assert.equal(g.modeCount,3,id+' keeps three tiers');
+  assert.equal(g.qualityNote,undefined,id+' must not keep a lab gap note after promotion');
+  for(const [key,value] of Object.entries(budgets[id]))assert.equal(pressure.pressureFor(id)[key],value,id+' pressure budget '+key);
+  const html=read(id+'.html');
+  assert.ok(html.indexOf('arcade-pressure-core.js')>0,id+' must load the pressure kernel');
+  assert.ok(html.indexOf('arcade-pressure-core.js')<html.indexOf('arcade-play.js'),id+' needs the kernel before the shell');
+ }
+ assert.match(read('arcade-cortex.js'),/解码超时/,'hangman must end on its clock');
+ assert.match(read('arcade-cortex.js'),/误点过多 · 星图勘误失败/,'spot-difference must fail on repeated misclicks');
+ assert.match(read('arcade-more.js'),/提示 '\+this\.hintsUsed/,'word-search settlement must report hint usage');
+ assert.match(read('arcade-play.js'),/错误已达上限 · 数织结束/,'nonogram must fail on its mistake cap');
+ assert.match(read('arcade-play.js'),/步数超出上限 · 星箱计划失败/,'sokoban must fail when the step cap is exceeded');
+ assert.match(read('arcade-final.js'),/连续 '\+this\.maxAttempts\+' 次未达及格线/,'dress-up must fail after repeated below-pass looks');
+});
 test('the remaining lab entries keep documented gaps instead of silent promotions',()=>{
- for(const id of ['dress-up','spot-difference']){
+ for(const id of ['color-match','number-memory']){
   const g=games.find(x=>x.id===id);
   assert.equal(g.qualityTier,'lab');
-  assert.equal(g.ending,'无失败结局',id+' has no failure state yet');
-  assert.ok(g.qualityNote.includes('仍')||g.qualityNote.includes('缺少'),id+' keeps a concrete gap note');
+  assert.ok(g.qualityNote.length>=8,id+' keeps a concrete gap note');
  }
- for(const id of ['crossword','tangram'])assert.equal(games.find(g=>g.id===id).qualityNote,undefined,'promoted candidates should not carry lab notes');
+ assert.equal(games.find(g=>g.id==='color-match').ending,'无失败结局','color-match still lacks a failure state');
+ for(const id of ['crossword','tangram','hangman','word-search','nonogram','sokoban','spot-difference','dress-up'])assert.equal(games.find(g=>g.id===id).qualityNote,undefined,'promoted candidates should not carry lab notes');
 });

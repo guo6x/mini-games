@@ -6,10 +6,10 @@
 
 59/59 已接入可运行游戏界面，但“可启动”不等于“好玩”。继续保留所有游戏文件和直达 URL，网站只对主游戏库与公开实验室进行分流。
 
-- **优先体验候选（7）**：2048、snake、minesweeper、tetris、space-shooter、crossword、tangram。这些同时具备 3 档难度（或 3 个手工关卡）、明确的失败状态、完整结算（用时/评级/最佳）与核心规则测试；仍不等于商业精品，也没有真人试玩数据。
-- **基础可玩（38）**：可进入主游戏库，规则可跑通，但模式数量、失败反馈或自动化覆盖还不足以作为候选。
-- **公开实验室（14）**：暂不参与随机推荐和精选展示；允许试玩、报告问题和再次晋级。实验不是“代码损坏”的同义词。
-- **本轮降级（5）**：match3、racing、reversi、sokoban、tower-defense 从候选改为 standard。共同原因是未同时满足“2 模式或 3 关 + 明确失败态 + 核心规则测试”：match3、racing 只有单局单模式，reversi、tower-defense 缺少规则测试，sokoban 无失败态且没有可自动验证的规则内核。补齐上述三项后可重新提交候选。P1 已把 sokoban 扩至 20 关并加入 BFS 可解性断言，但仍无失败态，暂不重新晋级。
+- **优先体验候选（13）**：2048、snake、minesweeper、tetris、space-shooter、crossword、tangram、hangman、word-search、nonogram、sokoban、spot-difference、dress-up。这些同时具备 3 档难度（或 3 个手工关卡）、明确的失败状态、完整结算（用时/评级/最佳）与核心规则测试；仍不等于商业精品，也没有真人试玩数据。
+- **基础可玩（34）**：可进入主游戏库，规则可跑通，但模式数量、失败反馈或自动化覆盖还不足以作为候选。
+- **公开实验室（12）**：暂不参与随机推荐和精选展示；允许试玩、报告问题和再次晋级。实验不是“代码损坏”的同义词。
+- **历史降级（4）**：match3、racing、reversi、tower-defense 仍为 standard，原因是未同时满足“2 模式或 3 关 + 明确失败态 + 核心规则测试”。sokoban 已在 2026-12 补齐每关步数上限、撤销/用时结算与专用规则测试，重新晋级候选。
 
 ## 二、优先整改的 17 款
 
@@ -124,7 +124,7 @@
 - **测试闸门**：`tests/content-packs.test.cjs` 对 13 个内容包做数量、唯一性、坐标/答案合法性、可解性与三档断言；`tests/rules-audit.cjs` 对全部 57 个 2D 入口逐一执行真实规则断言（candidate 另含成功与失败路径），移动端断言沿用 `browser-smoke` 的 390×844 / 844×390 双视口循环；`tests/word-chain-relations.test.cjs` 固定干扰项关系；`tests/coverage-gate.test.cjs` 静态校验两处清单都不漏入口。新增入口必须在同一提交补规则测试并进入 CI。
 - **规则闸门发现并修复的实现问题**：gomoku 的 `win()` 原先把落子点重复计数后多减 1，导致五连不判胜、需要六连，已改为正确的五连检测并在 rules-audit 中断言“四连不胜、五连胜”；checkers 的终局步在 `finish()` 之后才结算比分，已把计分提前到终局判断之前。bubble-shooter 的 `snap()` 直接调用会误触发下压，但真实点击流程不受影响，测试改用真实点击前置状态。
 - **已知风险与未完成项**：
-  - spot-difference 已补到 12 幅手工关卡，三档各 4 幅，每幅固定 5 处差异且差异对象两两间距 >40 像素；后续仍可增加计时、提示和错误点击惩罚。
+  - spot-difference 已补到 12 幅手工关卡，三档各 4 幅，每幅固定 5 处差异且差异对象两两间距 >40 像素；2026-12 已加入 4 分钟限时、3 次提示与误点惩罚，仍需真人辨识度与难度验证。
   - crossword 已按 4×4 → 5×5 → 6×6 递进，6×6 题依赖 `stater/dearth` 等较少见词；仍缺少计时、提示与错词标记。
   - word-search 与 crossword 的“主题/难度”是词库或尺寸分组，不是自适应难度。
   - 规则测试通过引擎内部状态驱动，能证明规则与胜负路径成立，但不等于真人手感、可读性或平衡性验证。
@@ -143,13 +143,13 @@
 | geography | lab → standard | 40 城三档（8/12/16）、随机抽题、限时与超时失败、地图点击；缺区域练习反馈与评级 | 升级为基础可玩 |
 | word-chain | lab → standard | 5 条链三档、同音/形近/同首字干扰、生命值失败；仍缺释义讲解与评级 | 升级为基础可玩 |
 | cooking | lab → standard | 20 菜谱三档订单、随机订单、限时与超时失败；仍缺多步骤制作与反馈动画 | 升级为基础可玩 |
-| hangman | standard 保持 | 60 词三档、随机词、8 次失误失败；缺少评级/复盘与专用规则测试文件 | 保持 |
-| word-search | standard 保持 | 3 主题 48 词、随机取词、150 秒超时失败；缺少评级与错词/提示反馈 | 保持 |
-| nonogram | standard 保持 | 20 幅 7×7/10×10 三档；**无失败态** | 保持 |
-| sokoban | standard 保持 | 20 关 BFS 可解、撤销；**无失败态**，按既定结论暂不晋级 | 保持 |
-| dress-up | lab 保持 | 8 主题三档；评分按固定答案、无失败态 | 保持 |
-| spot-difference | lab 保持 | 12 幅手工星景三档；**无计时、提示与失败态** | 保持 |
+| hangman | standard → candidate | 60 词三档、每局随机 5 词、8 次错猜或 5 分钟超时失败、S–D 评级、正确词/错猜字母/剩余机会复盘、专用规则测试 | 升级 |
+| word-search | standard → candidate | 3 主题 48 词、随机取词、3 次首字母+方向提示、150 秒超时失败、用时/提示/评级结算、专用规则测试 | 升级 |
+| nonogram | standard → candidate | 20 幅 7×7/10×10 三档、5 次错误填色上限、失败后高亮答案复盘、评级与点击/错误结算、专用规则测试 | 升级 |
+| sokoban | standard → candidate | 20 关三档、BFS 最优步数 + 至少 20 步余量作失败上限、撤销/用时/步数结算、规则与容量测试 | 升级 |
+| dress-up | lab → candidate | 8 主题三档、主题契合/色彩/完整度多维评分、每主题及格线与 3 次机会失败、每主题 ≥2 套过关搭配、多维评分测试 | 升级 |
+| spot-difference | lab → candidate | 12 幅手工星景三档、4 分钟限时、3 次提示、误点扣时且 10 次失败、用时/提示/误点/评级结算、专用规则测试 | 升级 |
 
-- **计数同步**：candidate 5→7，standard 35→38，lab 19→14，共 59；`featured` 仍严格等于 candidate，首页 meta、指标卡与 README 同步。
-- **验证**：新增 `tests/tier-review.test.cjs` 锁定上述分级、7 款升级作品的晋级门槛与内容规模/失败文案；`node --test tests/*.test.cjs` 129 项通过；`browser-smoke` 57 共用壳 + 1 WebGL 三视口通过；`rules-audit` 57 个 2D 入口规则断言通过。
-- **未完成/风险**：两名新候选仍无 5 人真人试玩与长期耐玩数据，只能写作“编辑候选”；crossword 缺按词提示与错词高亮，tangram 缺难度自适应；本轮未因此继续放宽候选门槛。
+- **计数同步**：candidate 7→13，standard 38→34，lab 14→12，共 59；`featured` 仍严格等于 candidate，首页 meta、README 与指标卡同步。
+- **验证**：新增 `tests/hangman.test.cjs`、`word-search.test.cjs`、`nonogram.test.cjs`、`sokoban.test.cjs`、`spot-difference.test.cjs`、`dress-up.test.cjs`；`tests/tier-review.test.cjs` 锁定 13 款内容作品的分级、晋级门槛、失败文案与内容规模；`node --test tests/*.test.cjs` 158 项通过；`browser-smoke` 覆盖 57 个共用壳入口三视口；`rules-audit` 57 个 2D 入口规则断言通过。
+- **未完成/风险**：6 款新候选仍无 5 人真人试玩与长期耐玩数据，只能写作“编辑候选”；nonogram 与 sokoban 的失败阈值是编辑设定，尚未做真人难度校准；dress-up 的多维评分为规则模型，不等于美术/时尚评审；spot-difference 提示只高亮一处差异，尚无区域提示分级。

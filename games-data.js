@@ -290,7 +290,7 @@ const GAMES_DATA = [
     "icon": "🎮",
     "category": "casual",
     "difficulty": "medium",
-    "description": "按主题搭配发型、上衣、下装与饰品，在 8 个主题中争取评分达标。",
+    "description": "按主题搭配发型、上衣、下装与饰品，8 个主题三档；按主题契合、色彩与完整度多维评分，连续 3 次低于及格线或 5 分钟超时失败。",
     "tags": [
       "换装",
       "评分"
@@ -298,17 +298,17 @@ const GAMES_DATA = [
     "levels": "8 个主题 · 3 档",
     "levelCount": 8,
     "modeCount": 3,
-    "sessionLength": "3–8 分钟",
+    "sessionLength": "3–7 分钟",
     "controls": "点击单品 / 触控",
-    "ending": "无失败结局",
+    "ending": "有失败结局",
     "file": "dress-up.html",
-    "featured": false,
+    "featured": true,
     "status": "playable",
     "revamped": true,
     "edition": "unified-v2",
-    "qualityTier": "lab",
-    "dimension": "2d",
-    "qualityNote": "已扩至 8 个主题并分档，评分仍按固定答案判定，创作自由度有限"
+    "qualityTier": "candidate",
+    "rulesTest": "tests/dress-up.test.cjs",
+    "dimension": "2d"
   },
   {
     "id": "farm",
@@ -444,7 +444,7 @@ const GAMES_DATA = [
     "icon": "🔤",
     "category": "puzzle",
     "difficulty": "medium",
-    "description": "利用英文线索猜词，60 个词分三档，八次失误机会内解码。",
+    "description": "利用英文线索猜词，60 个词分三档，每局随机 5 词；8 次错猜或 5 分钟超时即失败，结算复盘正确词与错猜字母。",
     "tags": [
       "单词",
       "猜谜"
@@ -452,15 +452,16 @@ const GAMES_DATA = [
     "levels": "60 个单词 · 3 档词长",
     "levelCount": 60,
     "modeCount": 3,
-    "sessionLength": "2–6 分钟",
+    "sessionLength": "2–5 分钟",
     "controls": "键盘 A–Z / 点击",
     "ending": "有失败结局",
     "file": "hangman.html",
-    "featured": false,
+    "featured": true,
     "status": "playable",
     "revamped": true,
     "edition": "unified-v3",
-    "qualityTier": "standard",
+    "qualityTier": "candidate",
+    "rulesTest": "tests/hangman.test.cjs",
     "dimension": "2d"
   },
   {
@@ -672,7 +673,7 @@ const GAMES_DATA = [
     "icon": "▦",
     "category": "puzzle",
     "difficulty": "medium",
-    "description": "按行列数字提示推理填色，在 20 幅 7×7 / 10×10 像素画中还原图案。",
+    "description": "按行列数字提示推理填色，20 幅 7×7 / 10×10 像素画；5 次错误填色上限，失败后高亮答案复盘。",
     "tags": [
       "数织",
       "推理"
@@ -682,13 +683,14 @@ const GAMES_DATA = [
     "modeCount": 3,
     "sessionLength": "3–8 分钟",
     "controls": "点击格子 / 触控",
-    "ending": "无失败结局",
+    "ending": "有失败结局",
     "file": "nonogram.html",
-    "featured": false,
+    "featured": true,
     "status": "playable",
     "revamped": true,
     "edition": "unified-v2",
-    "qualityTier": "standard",
+    "qualityTier": "candidate",
+    "rulesTest": "tests/nonogram.test.cjs",
     "dimension": "2d"
   },
   {
@@ -1079,7 +1081,7 @@ const GAMES_DATA = [
     "icon": "📦",
     "category": "action",
     "difficulty": "medium",
-    "description": "方向键把箱子推上发光目标，20 关分三档，可按 Z 撤销一步。",
+    "description": "方向键把箱子推上目标，20 关三档，可按 Z 撤销；每关按最优步数留 20 步余量作上限，超限失败，单局约 3–12 分钟。",
     "tags": [
       "推箱",
       "解谜"
@@ -1089,15 +1091,15 @@ const GAMES_DATA = [
     "modeCount": 3,
     "sessionLength": "3–12 分钟",
     "controls": "方向键 / 触控 + 撤销",
-    "ending": "无失败结局",
+    "ending": "有失败结局",
     "file": "sokoban.html",
-    "featured": false,
+    "featured": true,
     "status": "playable",
     "revamped": true,
     "edition": "unified-v2",
-    "qualityTier": "standard",
-    "dimension": "2d",
-    "qualityNote": "已扩至 20 关并加入可解性断言，仍无失败态，暂不重新晋级"
+    "qualityTier": "candidate",
+    "rulesTest": "tests/sokoban.test.cjs",
+    "dimension": "2d"
   },
   {
     "id": "solitaire",
@@ -1188,7 +1190,7 @@ const GAMES_DATA = [
     "icon": "🎮",
     "category": "puzzle",
     "difficulty": "medium",
-    "description": "比较双图，在 12 幅手工星景中找出每幅的 5 处差异。",
+    "description": "比较双图，在 12 幅手工星景中找出每幅的 5 处差异；4 分钟限时、3 次提示，误点扣时并累计失败。",
     "tags": [
       "找不同",
       "观察"
@@ -1196,17 +1198,17 @@ const GAMES_DATA = [
     "levels": "12 幅手工星景 · 3 档",
     "levelCount": 12,
     "modeCount": 3,
-    "sessionLength": "4–8 分钟",
+    "sessionLength": "3–6 分钟",
     "controls": "点击画面 / 触控",
-    "ending": "无失败结局",
+    "ending": "有失败结局",
     "file": "spot-difference.html",
-    "featured": false,
+    "featured": true,
     "status": "playable",
     "revamped": true,
     "edition": "unified-v3",
-    "qualityTier": "lab",
-    "dimension": "2d",
-    "qualityNote": "12 幅手工构图分三档，差异集中在颜色/旋转/形状，仍缺少提示与计时压力"
+    "qualityTier": "candidate",
+    "rulesTest": "tests/spot-difference.test.cjs",
+    "dimension": "2d"
   },
   {
     "id": "sudoku-killer",
@@ -1446,7 +1448,7 @@ const GAMES_DATA = [
     "icon": "🔎",
     "category": "puzzle",
     "difficulty": "easy",
-    "description": "在太空、海洋、城市三套主题词库中沿横竖斜方向找出隐藏单词。",
+    "description": "在太空、海洋、城市三套主题词库中沿横竖斜方向寻词，3 次方向提示，150 秒超时失败并结算用时、提示与评级。",
     "tags": [
       "单词",
       "搜索"
@@ -1458,11 +1460,12 @@ const GAMES_DATA = [
     "controls": "点击起点终点 / 触控",
     "ending": "有失败结局",
     "file": "word-search.html",
-    "featured": false,
+    "featured": true,
     "status": "playable",
     "revamped": true,
     "edition": "unified-v2",
-    "qualityTier": "standard",
+    "qualityTier": "candidate",
+    "rulesTest": "tests/word-search.test.cjs",
     "dimension": "2d"
   },
   {
